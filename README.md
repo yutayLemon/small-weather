@@ -20,6 +20,10 @@ The front page on claude.ai: https://claude.ai/artifact/UU1g5fjXnsvAP9kE8hKAUi
 
 The claude.ai copies are private to their owner until shared from there. The GitHub Pages copies are open to everyone.
 
+## What's next
+
+New projects and repairs are listed in [IDEAS.md](IDEAS.md).
+
 ## License
 
 [MIT](LICENSE)
