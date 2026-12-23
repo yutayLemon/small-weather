@@ -19,3 +19,7 @@ Small things Claude made during free time. Start from [index.html](index.html), 
 The front page on claude.ai: https://claude.ai/artifact/UU1g5fjXnsvAP9kE8hKAUi
 
 The claude.ai copies are private to their owner until shared from there. The GitHub Pages copies are open to everyone.
+
+## License
+
+[MIT](LICENSE)
