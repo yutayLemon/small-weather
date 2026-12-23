@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porch Wind Chime</title>
+<meta name="claude:search" content="A playable wind chime: seven brass tubes hang from a wooden ring against a warm evening sky. Tap a tube to ring it, or raise the breeze and let the wind play them, choosing between several musical scales. It is a calm ambient music toy with synthesized bell tones, like a garden or porch chime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed occasion toy, a slow evening on a porch
+   IDEA a real hanging chime: wooden crown, brass tubes cut to pitch, a clapper and a wind sail
+   PICTURE the chime itself, full height, swinging and glinting as notes sound
+   COLOUR sky apricot #f3b58c to rose #c9707a, wood #5a3522, brass #d9a441, ink #2b1611
+   TYPE Young Serif for the title, Karla for the rest
+   LAYOUT title across the top, chime filling the band beneath, controls in one row under it; phone stacks the same */
+:root{color-scheme:light;--bg:#f3b58c;--ink:#2b1611;--dim:#5b3426;--brass:#d9a441;--wood:#5a3522;--card:rgba(255,236,220,.55)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(180deg,#f7c79a 0%,#f0a98a 55%,#c9707a 100%) fixed;color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{padding:clamp(20px,3vw,36px) max(5vw,16px) 0;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;max-width:1240px;width:100%;margin:0 auto}
+h1{font:400 clamp(32px,4.4vw,48px)/1.05 "Young Serif",Georgia,serif;letter-spacing:-.02em;margin:0}
+header p{margin:0;color:var(--dim);max-width:46ch}
+.fig{position:relative;flex:1;min-height:420px;cursor:pointer;touch-action:manipulation}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--card);padding:8px 14px;border-radius:999px;font-size:14px;color:var(--dim);pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:center;padding:14px max(5vw,16px) clamp(18px,3vw,28px);max-width:1240px;width:100%;margin:0 auto}
+.grp{display:flex;align-items:center;gap:10px}
+.grp>span{font-size:14px;color:var(--dim)}
+.seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:12px;flex-wrap:wrap}
+button{font:600 15px/1 Karla,system-ui,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(255,255,255,.35)}
+button[aria-pressed=true]{background:var(--ink);color:#fbe3cf}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:min(220px,50vw);height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p,30%),rgba(43,22,17,.2) var(--p,30%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p,30%),rgba(43,22,17,.2) var(--p,30%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--brass);border:3px solid var(--ink);margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--brass);border:3px solid var(--ink)}
+output{font-variant-numeric:tabular-nums;font-size:14px;width:5.5em;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Porch wind chime</h1>
+  <p>Tap a tube to ring it, or raise the breeze and let the evening play.</p>
+</header>
+<div class="fig" id="fig"><canvas id="cv" aria-label="Wind chime with seven brass tubes. Tap a tube to ring it."></canvas><div class="hint" id="hint">Tap anywhere to let the sound in</div></div>
+<div class="ctl">
+  <div class="grp"><span>Tuning</span><div class="seg" id="scales" role="group" aria-label="Tuning"></div></div>
+  <div class="grp"><label for="breeze"><span>Breeze</span></label><input type="range" id="breeze" min="0" max="100" value="30"><output id="bOut"></output></div>
+</div>
+<script>
+{
+const SCALES = {
+  Pentatonic: [0,2,4,7,9,12,14],
+  'In scale': [0,1,5,7,8,12,13],
+  Lydian:     [0,4,6,7,11,12,16]
+};
+const BASE = 392; // G4
+const PARTIALS = [[1,1,1],[2.76,.45,.55],[5.40,.25,.32],[8.93,.12,.2]]; // ratio, gain, decay share
+let scale = 'Pentatonic', breeze = 30, ac = null, master = null, last = 0, t = 0;
+const tubes = Array.from({length:7}, (_,i)=>({i, th:0, w:0, glow:0}));
+const clap = {px:0, py:0, vx:0, vy:0}, sail = {th:0, w:0};
+let windA = 0, rings = 0;
+let seed = 7; const rnd = ()=> (seed = seed*16807 % 2147483647)/2147483647;
+
+function freq(i){ return BASE*2**(SCALES[scale][i]/12); }
+function audio(){
+  if(ac) return;
+  try{
+    ac = new (window.AudioContext||window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = .5;
+    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+    document.getElementById('hint').style.opacity = 0;
+  }catch(e){ ac = null; }
+}
+function ring(i, vel){
+  const tb = tubes[i]; tb.glow = Math.min(1, tb.glow + vel); tb.w += (rnd()-.5)*.08*vel;
+  if(!ac) return;
+  const f = freq(i), now = ac.currentTime, dur = 2.6 + 3.2*(1-i/7);
+  const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+  if(pan){ pan.pan.value = (i-3)/4.5; pan.connect(master); }
+  for(const [r,g,d] of PARTIALS){
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f*r;
+    v.gain.setValueAtTime(0, now);
+    v.gain.linearRampToValueAtTime(.16*g*vel, now+.004);
+    v.gain.exponentialRampToValueAtTime(.0001, now + dur*d);
+    o.connect(v); v.connect(pan || master); o.start(now); o.stop(now + dur*d + .05);
+  }
+}
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), fig = document.getElementById('fig');
+let W = 0, H = 0, dpr = 1, geo = null;
+function fit(){
+  dpr = Math.min(devicePixelRatio||1, 2); W = fig.clientWidth; H = fig.clientHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const span = Math.min(W*.8, H*.95, 620);
+  const cx = W/2, top = 26, ringY = top + span*.12, rx = span*.36;
+  const maxL = Math.min(H - ringY - span*.34, span*.7);
+  geo = {cx, top, ringY, rx, maxL, tw: Math.max(10, span*.035)};
+}
+const ro = new ResizeObserver(fit); ro.observe(fig);
+
+function tubeLen(i){ const f = freq(i)/freq(0); return geo.maxL / Math.sqrt(f) ; } // tube pitch ~ 1/L^2
+function tubePos(tb){
+  const n = tubes.length, a = (tb.i/n)*Math.PI*2 + .25;
+  return {x: geo.cx + Math.sin(a)*geo.rx, y: geo.ringY + Math.cos(a)*geo.rx*.18, depth: Math.cos(a)};
+}
+function draw(){
+  const g = geo; if(!g) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  // sun low on the horizon
+  const sun = ctx.createRadialGradient(W*.78,H*.86,0,W*.78,H*.86,Math.max(W,H)*.45);
+  sun.addColorStop(0,'rgba(255,240,200,.75)'); sun.addColorStop(.25,'rgba(255,220,170,.25)'); sun.addColorStop(1,'rgba(255,220,170,0)');
+  ctx.fillStyle = sun; ctx.fillRect(0,0,W,H);
+  // hook and cord
+  ctx.strokeStyle = '#2b1611'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(g.cx,0); ctx.lineTo(g.cx,g.top); ctx.stroke();
+  for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(g.cx,g.top); ctx.lineTo(g.cx+s*g.rx*.9,g.ringY-4); ctx.stroke(); }
+  const order = tubes.map(tb=>({tb, p:tubePos(tb)})).sort((a,b)=>a.p.depth-b.p.depth);
+  // back half of the ring
+  ctx.lineWidth = 9; ctx.strokeStyle = '#3f2417';
+  ctx.beginPath(); ctx.ellipse(g.cx,g.ringY,g.rx,g.rx*.18,0,Math.PI,0); ctx.stroke();
+  // clapper string, disc and sail
+  const cl = g.maxL*.55, cx2 = g.cx + clap.px, cy2 = g.ringY + cl + clap.py*.18;
+  ctx.strokeStyle = 'rgba(43,22,17,.7)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(g.cx,g.ringY); ctx.lineTo(cx2,cy2); ctx.stroke();
+  const back = order.filter(o=>o.p.depth<0), front = order.filter(o=>o.p.depth>=0);
+  for(const {tb,p} of back) drawTube(tb,p);
+  drawClapper(cx2,cy2);
+  for(const {tb,p} of front) drawTube(tb,p);
+  // front half of the ring, wooden crown
+  ctx.lineWidth = 9; ctx.strokeStyle = '#6b4029';
+  ctx.beginPath(); ctx.ellipse(g.cx,g.ringY,g.rx,g.rx*.18,0,0,Math.PI); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#9a6544';
+  ctx.beginPath(); ctx.ellipse(g.cx,g.ringY-3,g.rx,g.rx*.18,0,.15,Math.PI-.15); ctx.stroke();
+}
+function drawTube(tb,p){
+  const g = geo;
+  {
+    const L = tubeLen(tb.i);
+    ctx.save(); ctx.translate(p.x, p.y+12); ctx.rotate(-tb.th);
+    ctx.strokeStyle = 'rgba(43,22,17,.75)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(0,6); ctx.stroke();
+    const w = g.tw*(.85+.15*p.depth);
+    const gr = ctx.createLinearGradient(-w/2,0,w/2,0);
+    const lit = tb.glow;
+    gr.addColorStop(0,'#8a5a1c'); gr.addColorStop(.3,`rgb(${242+13*lit|0},${196+50*lit|0},${96+120*lit|0})`); gr.addColorStop(.55,'#d9a441'); gr.addColorStop(1,'#6e4413');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(-w/2,6,w,L,w*.25); ctx.fill();
+    ctx.fillStyle = 'rgba(43,22,17,.35)'; ctx.fillRect(-w/2,6+L*.22,w,2);
+    if(lit>.02){ ctx.globalAlpha = lit*.5; ctx.fillStyle = '#fff4d0'; ctx.beginPath(); ctx.ellipse(0,6+L*.5,w*1.4,L*.55,0,0,7); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.restore();
+    tb.x = p.x; tb.y = p.y+18; tb.L = L; tb.depth = p.depth;
+  }
+}
+function drawClapper(cx2,cy2){
+  const g = geo;
+  // clapper disc
+  ctx.fillStyle = '#5a3522'; ctx.beginPath(); ctx.ellipse(cx2,cy2,g.tw*1.6,g.tw*.55,0,0,7); ctx.fill();
+  ctx.fillStyle = '#8a5a3c'; ctx.beginPath(); ctx.ellipse(cx2,cy2-2,g.tw*1.4,g.tw*.38,0,0,7); ctx.fill();
+  // sail
+  const sl = g.maxL*.35, sx = cx2 + Math.sin(sail.th)*sl, sy = cy2 + Math.cos(sail.th)*sl;
+  ctx.strokeStyle = 'rgba(43,22,17,.7)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx2,cy2); ctx.lineTo(sx,sy); ctx.stroke();
+  ctx.save(); ctx.translate(sx,sy); ctx.rotate(-sail.th*1.5);
+  ctx.fillStyle = '#7a4a30'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(g.tw*1.3,g.tw*1.6); ctx.lineTo(0,g.tw*4.2); ctx.lineTo(-g.tw*1.3,g.tw*1.6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,180,.25)'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(g.tw*1.3,g.tw*1.6); ctx.lineTo(0,g.tw*4.2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function physics(dt){
+  t += dt;
+  const b = breeze/100, R = geo.rx*.86;
+  const gust = Math.sqrt(b)*(.6 + .4*Math.sin(t*.37)*Math.sin(t*.91+1));
+  windA += (rnd()-.5)*dt*3;
+  const F = gust*geo.rx*5, k = 2.5, damp = .3;
+  const fx = Math.cos(windA)*F + (rnd()-.5)*F*1.6, fy = Math.sin(windA)*F + (rnd()-.5)*F*1.6;
+  clap.vx += (fx - k*clap.px - damp*clap.vx)*dt; clap.vy += (fy - k*clap.py - damp*clap.vy)*dt;
+  clap.px += clap.vx*dt; clap.py += clap.vy*dt;
+  const r = Math.hypot(clap.px, clap.py);
+  if(r > R){
+    const nx = clap.px/r, ny = clap.py/r, vn = clap.vx*nx + clap.vy*ny;
+    clap.px = nx*R; clap.py = ny*R;
+    if(vn > 0){
+      clap.vx -= 1.6*vn*nx; clap.vy -= 1.6*vn*ny;
+      // which tube sits in that direction? tubes sit at angle a: x=sin(a), depth y=cos(a)
+      const ang = Math.atan2(nx, ny); let best = 0, bd = 9;
+      for(const tb of tubes){ const a = tb.i/tubes.length*Math.PI*2 + .25; let d = Math.abs(((ang-a)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI); if(d<bd){bd=d;best=tb.i;} }
+      const tb = tubes[best];
+      if(vn > geo.rx*.08 && (!tb.cool || tb.cool < t)){
+        ring(best, Math.min(1, .2 + vn/(geo.rx*2.2))); rings++; fig.dataset.rings = rings;
+        tb.cool = t + .12; tb.w += nx*.5;
+      }
+    }
+  }
+  sail.w += (-5*sail.th - 1*sail.w + clap.vx/geo.rx*3)*dt; sail.th += sail.w*dt;
+  for(const tb of tubes){ tb.w += (-(9 + tb.i*.4)*tb.th - 1.4*tb.w + gust*(rnd()-.5)*1.5)*dt; tb.th += tb.w*dt; tb.glow *= Math.exp(-dt*1.6); }
+}
+function frame(now){
+  const dt = Math.min(.05, (now - (last||now))/1000); last = now;
+  if(geo){ physics(dt); draw(); }
+  requestAnimationFrame(frame);
+}
+fig.addEventListener('pointerdown', e=>{
+  audio(); if(ac && ac.state === 'suspended') ac.resume();
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = -1, bd = 1e9;
+  for(const tb of tubes){
+    if(tb.x == null) continue;
+    if(y < tb.y - 10 || y > tb.y + tb.L + 20) continue;
+    const d = Math.abs(x - tb.x); if(d < bd){ bd = d; best = tb.i; }
+  }
+  if(best >= 0 && bd < geo.tw*2.2){ ring(best, .9); tubes[best].w += (x < tubes[best].x ? 1 : -1)*.5; }
+});
+document.addEventListener('keydown', e=>{
+  const k = '1234567'.indexOf(e.key); if(k < 0) return;
+  audio(); ring(k, .85);
+});
+
+const sc = document.getElementById('scales');
+sc.innerHTML = Object.keys(SCALES).map(n=>`<button data-s="${n}">${n}</button>`).join('');
+const br = document.getElementById('breeze'), bOut = document.getElementById('bOut');
+function sync(){
+  for(const b of sc.children) b.setAttribute('aria-pressed', b.dataset.s === scale);
+  br.value = breeze; br.style.setProperty('--p', breeze+'%');
+  bOut.textContent = breeze === 0 ? 'still' : breeze < 35 ? 'light air' : breeze < 70 ? 'steady' : 'gusty';
+}
+sc.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; scale = b.dataset.s; sync(); audio(); ring(0,.7); });
+br.addEventListener('input', ()=>{ breeze = +br.value; sync(); });
+
+function start(saved){
+  if(saved && SCALES[saved.scale]) scale = saved.scale;
+  if(saved && typeof saved.breeze === 'number') breeze = saved.breeze;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches && !(saved && 'breeze' in saved)) breeze = 0;
+  tubes.forEach((tb,i)=>{ tb.th = (rnd()-.5)*.06; tb.glow = i===2 ? .8 : 0; });
+  clap.px = geo ? geo.rx*.3 : 0; sail.th = .2;
+  sync(); fit(); requestAnimationFrame(frame);
+}
+window.claude?.hot?.snapshot?.(()=>({scale, breeze}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

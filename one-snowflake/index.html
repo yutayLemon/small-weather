@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Snowflake</title>
+<meta name="claude:search" content="Grow a six-sided snow crystal and shape it by changing the air it falls through: dry or damp, with fine or broad edges. Leave the wind to steer for a different flake every time. A chart lined up with one arm shows the crystal's history from its centre to its tip, and finished flakes are kept on a shelf to compare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA a photographic plate of a single crystal, white on night blue, with its weather written underneath
+   PICTURE the crystal, growing */
+:root{color-scheme:light dark;--bg:light-dark(#e6edf3,#0c131d);--ink:light-dark(#142131,#e3ebf3);--dim:light-dark(#4b5c6d,#9cadbd);--line:light-dark(#b9c7d3,#2f3f50);--panel:light-dark(#f8fbfd,#152130);--damp:light-dark(#1f6fa8,#6fc0f2);--edge:light-dark(#a5482a,#f2a07c);--head:Marcellus,Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Mulish,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px max(3vw,16px) 56px}
+h1{font:400 42px/1.05 var(--head);margin:0}
+h2{font:400 25px/1.15 var(--head);margin:0 0 8px}
+p{margin:0 0 12px;max-width:62ch}
+header p{margin:6px 0 16px;color:var(--dim)}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:32px;align-items:start}
+.plate{max-width:min(100%,calc(100vh - 170px));min-width:0}
+#cv{display:block;width:100%;aspect-ratio:1;background:#0b1626}
+#past{display:block;width:100%;height:92px;margin-top:6px}
+button{font:700 16px/1.1 Mulish,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 20px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--damp);outline-offset:2px}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.dial{margin-bottom:14px}
+.dial label{font-weight:700}
+.dial input{display:block;width:100%;height:44px;margin:0}
+.dial div{display:flex;justify-content:space-between;color:var(--dim);font-size:15px;margin-top:-6px}
+#humid{accent-color:var(--damp)}#feed{accent-color:var(--edge)}
+.wind{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer;margin-bottom:8px}
+.wind input{width:22px;height:22px;accent-color:var(--ink)}
+#say{min-height:3em}
+#shelf{border:0 solid var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+#shelf button{padding:0;border-radius:4px;min-height:0;aspect-ratio:1;overflow:hidden;background:#0b1626}
+#shelf button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#shelf canvas{display:block;width:100%;height:100%}
+.text{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:12px 48px}
+[hidden]{display:none!important}
+@media(max-width:800px){.main,.text{grid-template-columns:1fr}.main{gap:14px}.plate{max-width:none}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>One Snowflake</h1><p>Every change in the air on the way down is kept in its shape.</p></header>
+<div class="main">
+  <div class="plate"><canvas id="cv" width="720" height="720" role="img" aria-label="A snow crystal growing"></canvas><canvas id="past" role="img" aria-label="The air this crystal fell through, from its centre to the tip of its right arm"></canvas></div>
+  <div>
+    <div class="row"><button class="go" id="new">New snowflake</button><button id="hold">Pause</button></div>
+    <label class="wind"><input type="checkbox" id="wind" checked>Let the wind steer</label>
+    <div class="dial"><label for="humid">Air</label><input type="range" id="humid" min="0" max="100"><div><span>dry</span><span>damp</span></div></div>
+    <div class="dial"><label for="feed">Edges</label><input type="range" id="feed" min="0" max="100"><div><span>fine</span><span>broad</span></div></div>
+    <p id="say" aria-live="polite"></p>
+    <section id="kept" hidden><h2>Caught so far</h2><div id="shelf"></div></section>
+  </div>
+</div>
+<div class="text">
+  <section><h2>Why six arms match</h2><p>Water molecules lock together in six-sided rings, so a crystal starts as a tiny hexagon. Its corners reach furthest into the damp air and grow fastest, and become arms. The arms never copy each other. They match because they are so close together that they always meet the same weather.</p></section>
+  <section><h2>How this one grows</h2><p>The picture is a honeycomb of about 120,000 cells passing water vapour to their neighbours; a cell freezes when it has gathered enough. The recipe is Clifford Reiter’s, from 2005. It captures how the shape comes about, but not real temperatures, which decide whether true snow forms plates, needles or stars.</p></section>
+</div>
+</div>
+<script src="snow.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

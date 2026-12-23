@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marbling Tray</title>
+<meta name="claude:search" content="A tray for making marbled paper patterns. Drop floating ink on water, then drag a stylus, comb or whirl through it. Six traditional patterns, including nonpareil, peacock and French curl, play out move by move and can be reworked by hand. Several ink sets, undo, and a picture that stays sharp however much it is stirred.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA the page is a quiet workbench; all the colour is in the tray
+   PICTURE the marbled sheet itself, as large as it will go */
+:root{color-scheme:light dark;--bg:light-dark(#eceff1,#15181b);--ink:light-dark(#1a1e22,#e8ebed);--dim:light-dark(#545d65,#a2abb2);--line:light-dark(#c3cacf,#3a4249);--panel:light-dark(#fafbfc,#1f2429);--head:Gloock,Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(3vw,16px) 56px}
+h1{font:400 42px/1.05 var(--head);margin:0}
+h2{font:400 25px/1.15 var(--head);margin:0 0 8px}
+p{margin:0 0 12px;max-width:64ch}
+header p{margin:6px 0 16px;color:var(--dim)}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:26px;align-items:start}
+.tray{position:relative;aspect-ratio:3/2;border:1px solid var(--line);background:#e6dcc6}
+.tray canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#guide{position:absolute;inset:0;pointer-events:none}
+button,select{font:600 16px/1.1 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.side section{margin-bottom:20px}
+.lab{display:block;font-size:15px;color:var(--dim);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inks{display:flex;gap:8px}
+.inks button{width:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--c)}
+.inks button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#sets{width:100%;margin-top:12px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#say{min-height:3em;margin:10px 0 0;color:var(--dim)}
+.text{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:10px 56px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:860px){.bench{grid-template-columns:1fr;gap:14px}.text{grid-template-columns:1fr}.tray{margin-inline:calc(max(3vw,16px)*-1)}.grid.pats{grid-template-columns:1fr 1fr 1fr}h1{font-size:36px}}
+@media(max-width:420px){.grid.pats button{padding:0 6px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Marbling Tray</h1><p>Ink floats on thickened water. Drop it, comb it, and it never mixes.</p></header>
+<div class="bench">
+  <div>
+    <div class="tray" id="tray"><canvas id="cv" role="img" aria-label="The tray of floating ink"></canvas><svg id="guide" viewBox="0 0 1500 1000" aria-hidden="true"></svg></div>
+    <p id="say" aria-live="polite"></p>
+    <div class="row"><button id="undo">Undo</button><button id="replay">Play it again</button><button id="clear">Clear the tray</button></div>
+  </div>
+  <div class="side">
+    <section><span class="lab" id="l1">Your tool</span><div class="grid" id="tools" role="group" aria-labelledby="l1"><button data-t="drop">Drop</button><button data-t="shake">Sprinkle</button><button data-t="line">Stylus</button><button data-t="comb">Comb</button><button data-t="whirl">Whirl</button></div>
+      <div id="gapbox" hidden><label class="lab" for="gap" style="margin:12px 0 0">Space between the comb’s teeth</label><input id="gap" type="range" min="3" max="25" value="8"></div></section>
+    <section><span class="lab" id="l2">Ink</span><div class="inks" id="inks" role="group" aria-labelledby="l2"></div><select id="sets" aria-label="Ink set"></select></section>
+    <section><span class="lab" id="l3">Traditional patterns</span><div class="grid pats" id="pats" role="group" aria-labelledby="l3"></div></section>
+  </div>
+</div>
+<div class="text">
+  <section><h2>The craft</h2><p>Marblers float pigment on water thickened with seaweed or gum, pattern it with styluses and combs, then lay a sheet of paper on top to lift the picture off. Each sheet can be made only once. Turkish marblers call it ebru; European bookbinders used it for endpapers from the 1600s.</p></section>
+  <section><h2>Why it stays sharp</h2><p>The tray remembers your moves, not the picture. To colour a point, it runs every move backwards and sees which drop that point came from. Every tool here moves the ink without squeezing it, so a drop keeps exactly the same area however far you pull it.</p></section>
+</div>
+</div>
+<script src="marble.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

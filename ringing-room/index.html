@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringing Room</title>
+<meta name="claude:search" content="An interactive bell tower for English change ringing. Choose one of twelve methods, from Plain Hunt to Bristol Surprise Major, and hear and watch the bells ring it, with moving ropes and the path of each bell drawn through the rows. Take one rope yourself with the space bar or a tap and see how close to your place you struck. Some methods can be rung through every possible order without a repeat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Goudy+Bookletter+1911&display=swap" rel="stylesheet">
+<style>
+/* IDEA the ringing chamber: a plain limewashed wall, and the only bright things in it are the striped woollen grips on the ropes
+   PICTURE the ropes rising and falling in the changing order, beside the figures the order makes */
+:root{color-scheme:light dark;--wall:light-dark(#e3eae8,#13201f);--panel:light-dark(#f6f9f8,#1a2a29);--ink:light-dark(#15211f,#e6ece9);--dim:light-dark(#4c5c59,#a3b3af);--line:light-dark(#b9c6c3,#38504c);--red:light-dark(#b01e2c,#ff7b80);--blue:light-dark(#1b4a94,#8fb9ff);--head:"Goudy Bookletter 1911",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 17px/1.5 Cabin,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(3vw,16px) 64px}
+h1,h2{font:400 44px/1.05 var(--head);margin:0}
+h2{font-size:28px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:64ch}
+.dim{color:var(--dim)}
+header{margin-bottom:18px}
+header p{margin:6px 0 0;color:var(--dim)}
+button,select{font:600 16px/1 Cabin,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;height:44px;padding:0 16px;cursor:pointer}
+select{max-width:100%;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--ink);color:var(--wall);border-color:var(--ink);min-width:112px}
+.set{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:10px}
+.set label,.lab{display:block;font-size:15px;color:var(--dim);margin-bottom:3px}
+.about{min-height:3em}
+.hall{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px;align-items:stretch}
+.hall canvas{display:block;width:100%;height:460px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#ropes{touch-action:manipulation;cursor:pointer}
+#rows{background:var(--panel);touch-action:pan-y}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:14px}
+.bar input[type=range]{accent-color:var(--ink);height:44px}
+#at{flex:1 1 180px;min-width:0}
+#where{min-width:11.5em;font-variant-numeric:tabular-nums}
+.pick{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end}
+#bells{display:flex}
+#bells button{width:44px;padding:0;border-radius:0;margin-left:-1px}
+#bells button[aria-pressed=true]{background:var(--blue);color:var(--wall);border-color:var(--blue)}
+.take{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:600;cursor:pointer}
+.take input{width:22px;height:22px;accent-color:var(--blue)}
+#pull{display:none;width:100%;height:64px;font-size:19px;background:var(--blue);color:var(--wall);border-color:var(--blue);margin-top:12px;touch-action:manipulation}
+.mine #pull{display:block}
+#tell{min-height:3em;margin-top:12px}
+.text{margin-top:38px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 56px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:400;color:var(--dim);font-size:15px}
+th,td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+td:nth-child(3),th:nth-child(3){text-align:right}td:last-child,th:last-child{text-align:right;padding-right:0}
+@media(max-width:800px){.hall{grid-template-columns:1fr;gap:0}.hall #ropes{height:250px}.hall #rows{height:270px}.text{grid-template-columns:1fr}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Ringing Room</h1><p>Church bells, rung in a new order every time round. Listen to a method, or take a rope.</p></header>
+<div class="set">
+  <div><label for="method">Method</label><select id="method"></select></div>
+  <div><label for="len">Length</label><select id="len"></select></div>
+  <div><label for="pace">Pace</label><select id="pace"><option value="0.42">Slow</option><option value="0.3" selected>Usual</option><option value="0.2">Quick</option><option value="0.07">Rushing past</option></select></div>
+</div>
+<p class="about" id="about"></p>
+<div class="hall">
+  <canvas id="ropes" role="img" aria-label="The bell ropes. Each one rises and falls as its bell strikes."></canvas>
+  <canvas id="rows" role="img" aria-label="The rows of the method, with the paths of the treble and your bell"></canvas>
+</div>
+<div class="bar"><button class="go" id="play">Ring</button><input type="range" id="at" min="0" max="60" value="0" aria-label="Row"><output id="where"></output></div>
+<div class="pick">
+  <div><span class="lab" id="bl">Follow bell</span><div id="bells" role="group" aria-labelledby="bl"></div></div>
+  <label class="take"><input type="checkbox" id="mine">I’ll ring this one</label>
+</div>
+<button id="pull">Pull</button>
+<p id="tell" aria-live="polite"></p>
+<div class="text">
+  <section><h2>How it works</h2>
+    <p>A tower bell turns a full circle each time its rope is pulled. It is far too heavy to play a tune, but a ringer can hold it back or hurry it a little. So a bell may move by one place in the order, and no more, from one row to the next.</p>
+    <p>English ringers have made a mathematical game of this since the 1600s. Start in order from the lightest bell to the heaviest, change the order every row, never repeat a row, and come back to where you began. The rules that do this are called methods, and ringers learn them by heart as the path of a single bell.</p>
+    <p>That path is the line drawn through the figures. Red is bell 1, the treble, which usually keeps to a simpler path. Blue is the bell you follow.</p></section>
+  <section><h2>Every order there is</h2>
+    <table><thead><tr><th>Bells</th><th>Called</th><th>Orders</th><th>Time to ring</th></tr></thead><tbody><tr><td>5</td><td>Doubles</td><td>120</td><td>4 minutes</td></tr><tr><td>6</td><td>Minor</td><td>720</td><td>25 minutes</td></tr><tr><td>7</td><td>Triples</td><td>5,040</td><td>3 hours</td></tr><tr><td>8</td><td>Major</td><td>40,320</td><td>18 hours</td></tr><tr><td>12</td><td>Maximus</td><td>479,001,600</td><td>over 30 years</td></tr></tbody></table></section>
+</div>
+</div>
+<script src="ring.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

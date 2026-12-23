@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortest Day Sky</title>
+<meta name="claude:search" content="An interactive sun path explorer: pick a latitude and a day and see the sun's arc across the sky, with sunrise, sunset, daylight length and noon height, compared with the solstices and equinox. Drag the time or press play to animate the sun through a day, day after day, or the arcs through a year, watching the sky colour change; a year chart shows how day length swells and shrinks. A solstice and daylight calculator drawn as a snowy horizon scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, clear and a little wintry
+   IDEA an astronomer's horizon diagram: the sky seen facing the noon sun, arcs for the solstices
+   PICTURE a wide sky over a snowy horizon, today's sun arc bold, solstice and equinox arcs faint, the sun at the chosen hour
+   COLOUR snow white ground, ink #0f1b2d, sun orange-red #ff5a36, sky colours follow the sun; night ground #0b1220
+   TYPE Newsreader for title and figures, Inter for text
+   LAYOUT title and place controls across the top, sky full width beneath, figures row, then the year chart; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fb,#0b1220);--ink:light-dark(#0f1b2d,#e8eef7);--dim:light-dark(#4d5b70,#9fb0c8);--line:light-dark(#d6dee8,#24324a);--sun:#ff5a36;--card:light-dark(#ffffff,#121c30);--mass:light-dark(#ffd2a6,#5b3b2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between;padding-block:clamp(20px,3vw,36px) 14px}
+h1{font:600 clamp(32px,4.4vw,48px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--dim);max-width:52ch}
+.places{display:flex;flex-wrap:wrap;gap:6px;max-width:680px}
+button{font:600 14px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.fig{position:relative;height:clamp(300px,46vw,480px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:600 13px Inter,system-ui,sans-serif}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px;padding-block:16px}
+.sl{display:grid;gap:0}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--dim)}
+.sl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--sun);border:3px solid var(--bg);margin-top:-9px;box-shadow:0 0 0 1px var(--sun)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sun);border:3px solid var(--bg)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px 24px;padding-block:8px 20px;border-top:1px solid var(--line);padding-top:18px}
+.figs div{display:grid}
+.figs b{font:600 clamp(26px,3vw,34px)/1.1 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs span{font-size:13px;color:var(--dim)}
+.figs em{font-style:normal;font-size:14px;color:var(--dim)}
+h2{font:600 24px/1.2 Newsreader,Georgia,serif;margin:18px 0 2px}
+.yr{position:relative;height:190px;cursor:pointer;touch-action:pan-y}
+.yr svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:13px;color:var(--dim);margin:8px 0 32px;max-width:80ch}
+.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:16px}
+.play button{display:inline-flex;align-items:center;gap:8px}
+.play button svg{width:12px;height:12px;fill:currentColor}
+.play span{font-size:14px;color:var(--dim)}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 id="title">The shortest day</h1>
+    <p class="sub" id="lede">The sun's path across the sky for any place and day. Drag the hour to move the sun.</p>
+  </div>
+  <div class="places" id="places" role="group" aria-label="Places"></div>
+</header>
+</div>
+<div class="fig" id="sky"><svg id="sv" role="img" aria-label="Sun path across the sky"></svg></div>
+<div class="wrap">
+  <div class="play" role="group" aria-label="Animation">
+    <button id="pDay" aria-pressed="false"></button>
+    <button id="pDays" aria-pressed="false"></button>
+    <button id="pYear" aria-pressed="false"></button>
+    <span id="pNote">Watch the sun cross today's sky, or run the arcs through a whole year.</span>
+  </div>
+  <div class="ctl">
+    <div class="sl"><label for="lat">Latitude <output id="oLat"></output></label><input type="range" id="lat" min="-75" max="75" step=".1"></div>
+    <div class="sl"><label for="day">Day <output id="oDay"></output></label><input type="range" id="day" min="1" max="365" step="1"></div>
+    <div class="sl"><label for="hr">Solar hour <output id="oHr"></output></label><input type="range" id="hr" min="0" max="24" step=".05"></div>
+  </div>
+  <div class="figs">
+    <div><b id="fLen"></b><span>of daylight</span><em id="fDelta"></em></div>
+    <div><b id="fRise"></b><span>sunrise</span></div>
+    <div><b id="fSet"></b><span>sunset</span></div>
+    <div><b id="fNoon"></b><span>sun's height at noon</span></div>
+    <div><b id="fAlt"></b><span id="fAltL">sun's height now</span></div>
+  </div>
+  <h2 id="yrT">Daylight through the year</h2>
+  <div class="yr" id="yr"><svg id="ys" role="img" aria-label="Daylight hours by day of the year"></svg></div>
+  <p class="note">Times are local solar time, where noon is when the sun is highest; clock time differs by up to an hour or so with time zones and the equation of time. Sunrise and sunset use the sun's upper edge with standard refraction (0.833° below the horizon). Latitudes are rounded.</p>
+</div>
+<script>
+{
+const PLACES = [['Tromsø',69.6],['Reykjavík',64.1],['London',51.5],['Tokyo',35.7],['Singapore',1.4],['Sydney',-33.9],['Ushuaia',-54.8]];
+const R = Math.PI/180, MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MDAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+const $ = id => document.getElementById(id);
+const now = new Date();
+const doyOf = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
+let lat = 51.5, day = Math.min(365, doyOf(now)), hr = 12, place = 'London';
+
+// SUN-START
+function decl(N){ // Cooper-style approximation with orbital eccentricity term, degrees
+  const g = 2*Math.PI/365*(N-1);
+  return (0.006918 - 0.399912*Math.cos(g) + 0.070257*Math.sin(g) - 0.006758*Math.cos(2*g) + 0.000907*Math.sin(2*g) - 0.002697*Math.cos(3*g) + 0.00148*Math.sin(3*g)) / R;
+}
+function dayLen(phi, N){
+  const d = decl(N)*R, p = phi*R;
+  const c = (Math.sin(-0.833*R) - Math.sin(p)*Math.sin(d)) / (Math.cos(p)*Math.cos(d));
+  if(c >= 1) return 0; if(c <= -1) return 24;
+  return 2*Math.acos(c)/R/15;
+}
+function sunAt(phi, N, h){ // h solar hour; returns altitude and azimuth from south, west positive (degrees)
+  const d = decl(N)*R, p = phi*R, H = (h-12)*15*R;
+  const alt = Math.asin(Math.sin(p)*Math.sin(d) + Math.cos(p)*Math.cos(d)*Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H)*Math.sin(p) - Math.tan(d)*Math.cos(p));
+  return {alt: alt/R, az: az/R};
+}
+// SUN-END
+
+const dateLabel = N => { let m = 0, d = N; while(m < 11 && d > MDAYS[m]){ d -= MDAYS[m]; m++; } return `${d} ${MON[m]}`; };
+const hm = h => { const t = Math.round(h*60); return `${Math.floor(t/60)}h ${String(t%60).padStart(2,'0')}m`; };
+const clock = h => { const t = (Math.round(h*60) + 1440) % 1440; return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`; };
+const latLabel = v => `${Math.abs(v).toFixed(1)}° ${v >= 0 ? 'N' : 'S'}`;
+const mix = (a, b, t) => a.map((v,i)=>Math.round(v + (b[i]-v)*Math.max(0, Math.min(1, t))));
+const rgb = c => `rgb(${c.join(',')})`;
+function skyCols(alt){
+  const night = [[12,18,40],[30,36,72]], dusk = [[58,64,120],[250,150,110]], day = [[70,150,230],[190,225,250]];
+  if(alt < -12) return night;
+  if(alt < 0){ const t = (alt+12)/12; return [mix(night[0],dusk[0],t), mix(night[1],dusk[1],t)]; }
+  const t = Math.min(1, alt/12); return [mix(dusk[0],day[0],t), mix(dusk[1],day[1],t)];
+}
+
+const sv = $('sv'), sky = $('sky');
+let pines = null, skyKey = '';
+function drawSky(){
+  const W = sky.clientWidth, H = sky.clientHeight; if(!W) return;
+  const hz = H*.78, top = 26, sx = alt => hz - (alt/90)*(hz-top)*1.0;
+  const south = lat >= 0;
+  const X = az => { // az from south, west positive
+    const a = south ? az : ((az + 360) % 360) - 180; // facing north: compass bearing, wrapped to -180..180
+    return W/2 + a/180*W/2; // facing south, west is right; facing north, east is right
+  };
+  const arc = N => {
+    const segs = []; let cur = [], px = null;
+    for(let h=0; h<=24.001; h+=.1){
+      const s = sunAt(lat, N, h), x = X(s.az), y = sx(s.alt);
+      if(px !== null && Math.abs(x-px) > W/2){ segs.push(cur); cur = []; }
+      cur.push(`${x.toFixed(1)},${y.toFixed(1)}`); px = x;
+    }
+    segs.push(cur);
+    return segs.filter(s=>s.length>1).map(s=>`M${s.join('L')}`).join('');
+  };
+  const sNow = sunAt(lat, day, hr), [c0, c1] = skyCols(sNow.alt);
+  const sunX = X(sNow.az), sunY = sx(sNow.alt);
+  const key = `${W}|${H}|${lat}|${day}`;
+  if(key === skyKey){ // only the sun and the sky colour move: update them in place
+    $('st0').setAttribute('stop-color', rgb(c0)); $('st1').setAttribute('stop-color', rgb(c1));
+    for(const id of ['sg','sd']){ const c = $(id); c.setAttribute('cx', sunX.toFixed(1)); c.setAttribute('cy', sunY.toFixed(1)); }
+    return;
+  }
+  skyKey = key;
+  const winterN = lat >= 0 ? 355 : 172, summerN = lat >= 0 ? 172 : 355;
+  const lab = (N, txt) => { // label on the arc's morning side, away from noon
+    if(N !== day && Math.abs(N - day) < 4) return '';
+    const s = sunAt(lat, N, 9.3), x = X(s.az), y = sx(s.alt);
+    return y > top + 12 && y < hz - 14 ? `<text x="${(x-6).toFixed(1)}" y="${(y-8).toFixed(1)}" text-anchor="end" fill="rgba(255,255,255,.9)">${txt}</text>` : '';
+  };
+  const marks = (south ? [['E',-90],['S',0],['W',90]] : [['E',-90],['N',180],['W',90]]).map(([t,a])=>{
+    const x = south ? X(a) : (t==='N' ? W/2 : t==='E' ? W/2 + W/4 : W/2 - W/4);
+    return `<text x="${x}" y="${hz+22}" text-anchor="middle" fill="#3d4d66">${t}</text>`;
+  }).join('');
+  const alts = [30,60].map(a=>`<path d="M0 ${sx(a)}H${W}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 6"/><text x="10" y="${sx(a)-6}" fill="rgba(255,255,255,.6)">${a}°</text>`).join('');
+  if(!pines || pines.W !== W){
+    let s = 9; const rnd = ()=> (s = s*16807 % 2147483647)/2147483647;
+    pines = {W, list: Array.from({length: Math.round(W/38)}, ()=>({x: rnd()*W, h: 14 + rnd()*26}))};
+  }
+  const trees = pines.list.map(p=>`<path d="M${p.x} ${hz-p.h} l${p.h*.32} ${p.h} h${-p.h*.64}z" fill="#24384f"/>`).join('');
+  sv.innerHTML = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop id="st0" offset="0" stop-color="${rgb(c0)}"/><stop id="st1" offset="1" stop-color="${rgb(c1)}"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff2c8" stop-opacity=".9"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#sk)"/>${alts}
+    <path d="${arc(summerN)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <path d="${arc(80)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="2 5"/>
+    <path d="${arc(winterN)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <path d="${arc(day)}" fill="none" stroke="#ffcf6a" stroke-width="4" stroke-linecap="round"/>
+    ${lab(172,'21 Jun')}${lab(80,'Equinox')}${lab(355,'21 Dec')}
+    <circle id="sg" cx="${sunX}" cy="${sunY}" r="38" fill="url(#glow)"/>
+    <circle id="sd" cx="${sunX}" cy="${sunY}" r="13" fill="#ff5a36" stroke="#fff2c8" stroke-width="3"/>
+    ${trees}
+    <path d="M0 ${hz} Q ${W*.25} ${hz-10} ${W*.5} ${hz-2} T ${W} ${hz-6} V ${H} H 0 Z" fill="#eef3f8"/>
+    <path d="M0 ${hz+30} Q ${W*.3} ${hz+18} ${W*.6} ${hz+34} T ${W} ${hz+26} V ${H} H 0 Z" fill="#dde6ef"/>
+    ${marks}
+    <text x="${W-12}" y="${top}" text-anchor="end" fill="rgba(255,255,255,.85)">Facing ${south?'south':'north'}, toward the noon sun</text>`;
+}
+const ys = $('ys'), yr = $('yr');
+let yGeo = null, yKey = '';
+function drawYear(){
+  const W = yr.clientWidth, H = yr.clientHeight; if(!W) return;
+  const key = `${W}|${H}|${lat}|${day}`; if(key === yKey) return; yKey = key;
+  const m = {l:34, r:10, t:12, b:26}, iw = W-m.l-m.r, ih = H-m.t-m.b;
+  const x = N => m.l + (N-1)/364*iw, y = h => m.t + ih - h/24*ih;
+  let d = `M${x(1)} ${y(0)}`;
+  for(let N=1; N<=365; N++) d += `L${x(N).toFixed(1)} ${y(dayLen(lat,N)).toFixed(1)}`;
+  d += `L${x(365)} ${y(0)}Z`;
+  const grid = [0,6,12,18,24].map(h=>`<path d="M${m.l} ${y(h)}H${W-m.r}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(h)+4}" text-anchor="end" fill="var(--dim)">${h}h</text>`).join('');
+  let N0 = 1;
+  const months = MON.map((mo,i)=>{ const xx = x(N0 + MDAYS[i]/2); N0 += MDAYS[i]; return (W < 520 && i%2) ? '' : `<text x="${xx}" y="${H-8}" text-anchor="middle" fill="var(--dim)">${W<520?mo[0]:mo}</text>`; }).join('');
+  const L = dayLen(lat, day);
+  ys.innerHTML = `${grid}<path d="${d}" fill="var(--mass)"/>
+    <path d="M${x(day)} ${m.t}V${m.t+ih}" stroke="var(--sun)" stroke-width="2"/>
+    <circle cx="${x(day)}" cy="${y(L)}" r="5" fill="var(--sun)" stroke="var(--bg)" stroke-width="2"/>
+    <text x="${x(day) + (x(day) > W*.7 ? -8 : 8)}" y="${Math.max(m.t+14, y(L)-10)}" text-anchor="${x(day) > W*.7 ? 'end' : 'start'}" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${hm(L)}</text>${months}`;
+  yGeo = {m, iw};
+}
+function update(){
+  $('lat').value = lat; $('day').value = day; $('hr').value = hr;
+  $('oLat').textContent = latLabel(lat); $('oDay').textContent = dateLabel(day); $('oHr').textContent = clock(hr);
+  for(const b of $('places').children) b.setAttribute('aria-pressed', b.dataset.p === place);
+  const L = dayLen(lat, day), Ly = dayLen(lat, day === 1 ? 365 : day-1), dSec = Math.round((L-Ly)*3600);
+  $('fLen').textContent = L === 0 ? 'None' : L === 24 ? '24h' : hm(L);
+  $('fDelta').textContent = (L === 0 || L === 24) ? (L === 0 ? 'polar night' : 'midnight sun') : dSec === 0 ? 'same as yesterday' : `about ${dSec > 0 ? '+' : '−'}${Math.abs(dSec) >= 60 ? Math.floor(Math.abs(dSec)/60)+'m ' : ''}${Math.abs(dSec)%60}s on yesterday`;
+  $('fRise').textContent = (L === 0 || L === 24) ? '—' : clock(12 - L/2);
+  $('fSet').textContent = (L === 0 || L === 24) ? '—' : clock(12 + L/2);
+  $('fNoon').textContent = `${sunAt(lat, day, 12).alt.toFixed(1)}°`;
+  const a = sunAt(lat, day, hr).alt;
+  $('fAlt').textContent = `${a.toFixed(1)}°`;
+  $('fAltL').textContent = a < -0.833 ? `sun below the horizon at ${clock(hr)}` : `sun's height at ${clock(hr)}`;
+  const solN = (day >= 350 && day <= 360), solJ = (day >= 167 && day <= 177);
+  $('title').textContent = (solN && lat >= 0) || (solJ && lat < 0) ? 'The shortest day' : (solJ && lat >= 0) || (solN && lat < 0) ? 'The longest day' : `${dateLabel(day)} in the sky`;
+  $('yrT').textContent = `Daylight through the year at ${place || latLabel(lat)}`;
+  drawSky(); drawYear();
+}
+$('places').innerHTML = PLACES.map(([n,v])=>`<button data-p="${n}" data-v="${v}">${n}</button>`).join('');
+$('places').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; place = b.dataset.p; lat = +b.dataset.v; update(); });
+$('lat').addEventListener('input', e=>{ lat = +e.target.value; place = ''; update(); });
+$('day').addEventListener('input', e=>{ day = +e.target.value; if(anim === 'year' || anim === 'days') setAnim(null); update(); });
+$('hr').addEventListener('input', e=>{ hr = +e.target.value; if(anim === 'day' || anim === 'days') setAnim(null); update(); });
+// animation: 'day' sweeps the hour (24 h in 12 s), 'days' sweeps hours and rolls the date at midnight (3 s a day), 'year' sweeps the date (a year in about 15 s)
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>', PAUSE = '<svg viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
+let anim = null, aLast = 0, dayF = day, loopId = 0;
+function setAnim(m){
+  anim = m; aLast = 0; dayF = day;
+  $('pDay').innerHTML = `${anim === 'day' ? PAUSE : PLAY}${anim === 'day' ? 'Pause' : 'Play the day'}`;
+  $('pDays').innerHTML = `${anim === 'days' ? PAUSE : PLAY}${anim === 'days' ? 'Pause' : 'Play day after day'}`;
+  $('pYear').innerHTML = `${anim === 'year' ? PAUSE : PLAY}${anim === 'year' ? 'Pause' : 'Play the year'}`;
+  $('pDays').setAttribute('aria-pressed', anim === 'days');
+  $('pDay').setAttribute('aria-pressed', anim === 'day'); $('pYear').setAttribute('aria-pressed', anim === 'year');
+  $('pNote').textContent = anim === 'day' ? 'Two hours of sky every second.' : anim === 'days' ? 'Three seconds a day; at midnight the date moves on.' : anim === 'year' ? `A month every 1.2 seconds, the sun held at ${clock(hr)}.` : "Watch the sun cross today's sky, or run the arcs through a whole year.";
+  const id = ++loopId;
+  if(anim) requestAnimationFrame(t=>tick(t, id));
+}
+function tick(t, id){
+  if(!anim || id !== loopId) return;
+  const dt = aLast ? Math.min(.5, (t - aLast)/1000) : 0; aLast = t;
+  if(anim === 'day'){ hr = (hr + dt*2) % 24; }
+  else if(anim === 'days'){ hr += dt*8; if(hr >= 24){ hr -= 24; day = day % 365 + 1; } }
+  else { dayF = dayF + dt*25; if(dayF >= 366) dayF -= 365; day = Math.max(1, Math.min(365, Math.floor(dayF))); }
+  update();
+  requestAnimationFrame(t2=>tick(t2, id));
+}
+$('pDay').onclick = ()=>setAnim(anim === 'day' ? null : 'day');
+$('pYear').onclick = ()=>setAnim(anim === 'year' ? null : 'year');
+$('pDays').onclick = ()=>setAnim(anim === 'days' ? null : 'days');
+const pickDay = e=>{ if(!yGeo) return; if(anim === 'year' || anim === 'days') setAnim(null); const r = yr.getBoundingClientRect(); const N = Math.round(1 + (e.clientX - r.left - yGeo.m.l)/yGeo.iw*364); day = Math.max(1, Math.min(365, N)); update(); };
+yr.addEventListener('pointerdown', e=>{ pickDay(e); yr.setPointerCapture(e.pointerId); });
+yr.addEventListener('pointermove', e=>{ if(e.buttons) pickDay(e); });
+const roSky = new ResizeObserver(()=>{ pines = null; drawSky(); }); roSky.observe(sky);
+const roYr = new ResizeObserver(drawYear); roYr.observe(yr);
+function start(saved){
+  if(saved && typeof saved.lat === 'number'){ lat = saved.lat; day = saved.day; hr = saved.hr; place = saved.place || ''; }
+  else { const h = now.getHours() + now.getMinutes()/60; hr = h > 7 && h < 17 ? h : 11; }
+  setAnim(null); update();
+}
+window.claude?.hot?.snapshot?.(()=>({lat, day, hr, place}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

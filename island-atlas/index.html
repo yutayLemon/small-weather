@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Atlas</title>
+<meta name="claude:search" content="An atlas of imaginary islands drawn like nautical charts. Each numbered island is generated: rivers carve the land, settlers found towns and roads over 900 years, and places are named in an invented language whose sounds change over time. Switch between the island chart, a dialect map of any word, and street plans of every town, plan journeys, or puzzle out or listen to worn-down names. Move the year slider or press play to watch it grow, and tap a town, river or summit to see what its name means and how it wore down. A procedural fantasy map, worldbuilding and constructed language toy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday curiosity, exact and quiet, like a good reference book
+   IDEA a printed nautical chart: buff land, pale shoal water, white deeps, magenta for the navigator's own marks
+   PICTURE the chart of the island, which fills with towns, roads and fields as the years pass
+   COLOUR buff #f2dc9c, shoal blue #a8dcec, white, chart black #1b1b20, magenta #b0126b; night chart colours after dark
+   TYPE Libre Caslon Text (italic for water, as on charts) + Alegreya Sans
+   LAYOUT laptop: name across the top, chart left with year slider under it, place card right, chronicle below; phone: name, chart, slider, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c161d);--ink:light-dark(#1b1b20,#e9e4d3);--dim:light-dark(#55575f,#a3adb0);--line:light-dark(#d5d8dc,#2b3b45);--buff:light-dark(#f2dc9c,#4a4227);--mag:light-dark(#b0126b,#f277b9);--shoal:light-dark(#d9f0f7,#14303d);--serif:"Libre Caslon Text",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;padding-block:clamp(16px,2.4vw,28px) 14px}
+h1{font:400 clamp(34px,4.6vw,52px)/1.05 var(--serif);letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+header p{margin:4px 0 0;color:var(--dim)}
+form,.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+form label{color:var(--dim);font-size:15px}
+button,input[type=number],select{font:700 16px/1 "Alegreya Sans","Segoe UI",system-ui,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 14px}
+button{cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--mag);border-color:var(--mag);color:var(--bg)}
+input[type=number]{width:6em;font-weight:400}
+select{font-weight:400;width:100%}
+:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}
+.chart{position:relative;aspect-ratio:3/2;border:1px solid var(--ink);outline:3px solid var(--bg);box-shadow:0 0 0 4px var(--ink);margin:4px;background:var(--shoal)}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.wait{position:absolute;inset:0;display:grid;place-content:center;font:italic 400 20px var(--serif);text-align:center}
+.wait[hidden]{display:none}
+.tools{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.seg{display:flex}
+.seg[hidden]{display:none}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px}
+.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#zoom button{width:48px;padding:0;font-size:22px}
+button:disabled{opacity:.4;cursor:default}
+.wordbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}
+.wordbar[hidden]{display:none}
+.wordbar select{width:auto}
+#forms{display:flex;flex-wrap:wrap;gap:4px 16px}
+.form{white-space:nowrap}
+span.form{white-space:normal}
+.form b{font:italic 400 17px var(--serif)}
+.form i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid var(--ink);margin-right:6px;vertical-align:-1px}
+#card select{margin-bottom:2px}
+.stops{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--mag)}
+.stops li{padding:3px 0}
+.stops i{font:italic 400 16px var(--serif);color:var(--dim);margin-left:6px}
+.stops i.new{color:var(--ink);border-bottom:2px solid var(--mag)}
+.boat{font-size:14px;color:var(--dim)}
+.lore h2{font:400 26px/1.15 var(--serif);margin:0 0 4px}
+.lore p{margin:0 0 10px}
+.lore dl{margin:0}
+.lore dt{color:var(--dim);font-size:15px}
+.lore dd{margin:0 0 10px;font:italic 400 19px/1.35 var(--serif)}
+.quiz{margin-top:28px}
+.quiz h2{font:400 26px/1.15 var(--serif);margin:0 0 4px}
+.quiz>p{margin:0 0 12px;max-width:62ch}
+.ask{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+.ask b{font:400 32px/1.2 var(--serif)}
+.ask span,.tally{color:var(--dim)}
+.clues{margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 24px;max-width:620px}
+.clues div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}
+.clues dt{font:400 17px var(--serif)}
+.clues dd{margin:0;text-align:right}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:620px;margin-bottom:12px}
+.opts button{height:auto;min-height:44px;padding:8px 10px;white-space:normal}
+.opts .yes,.opts .no{opacity:1}
+.opts .yes{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts .no{text-decoration:line-through}
+.card h2{display:inline-block}
+.card .ear{vertical-align:6px;margin-left:12px}
+#forms button.form{padding:0 10px;font-weight:400}
+.said{background:var(--shoal)!important}
+tr.on td{background:var(--shoal)}
+.bar{margin-top:16px;flex-wrap:nowrap}
+.bar output{font:400 24px/1 var(--serif);white-space:nowrap;min-width:5.2em;text-align:right;font-variant-numeric:tabular-nums}
+.bar input{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border:1px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 calc(100%/18),var(--bg) calc(100%/18) calc(100%/9))}
+input[type=range]::-moz-range-track{height:8px;border:1px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 calc(100%/18),var(--bg) calc(100%/18) calc(100%/9))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:30px;margin-top:-12px;border-radius:3px;background:var(--mag);border:2px solid var(--bg);cursor:grab}
+input[type=range]::-moz-range-thumb{width:14px;height:28px;border-radius:3px;background:var(--mag);border:2px solid var(--bg);cursor:grab}
+.now{margin:4px 0 0;color:var(--dim);min-height:3em}
+.card h2{font:400 30px/1.1 var(--serif);margin:14px 0 2px;overflow-wrap:anywhere}
+.card h2.water{font-style:italic}
+.card .mean{margin:0 0 10px;font-size:18px}
+.card p{margin:0 0 10px}
+.card h3{font:700 16px/1.3 "Alegreya Sans","Segoe UI",system-ui,sans-serif;margin:16px 0 4px}
+.life{list-style:none;margin:0;padding:0}
+.life li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:0 10px;padding:6px 0;border-top:1px solid var(--line)}
+.life time,.story time{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right}
+.life b{font:400 18px/1.35 var(--serif)}
+.life span{grid-column:2;color:var(--dim);font-size:15px;line-height:1.35}
+.life li.later{opacity:.45}
+.pop{display:block;width:100%;max-width:350px}
+.pop text{font:14px "Alegreya Sans",sans-serif;fill:var(--dim)}
+.link{all:unset;cursor:pointer;color:var(--mag);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.link:focus-visible{outline:2px solid var(--mag)}
+.main{padding-bottom:48px}
+.col{display:grid;gap:28px}
+.chron h2,.lex h2{font:400 26px/1.15 var(--serif);margin:0 0 4px}
+.chron>p,.lex>p{margin:0 0 12px;color:var(--dim);max-width:66ch}
+.story{list-style:none;margin:0;padding:0;columns:2;column-gap:32px}
+.story li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:10px;padding:5px 0;break-inside:avoid}
+.story li.later{opacity:.42}
+.story li.law{color:var(--mag)}
+.story li.law .link{color:inherit}
+.story time{padding-top:0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:4px 8px 4px 0;border-top:1px solid var(--line);font-weight:400}
+th{color:var(--dim);border:0;font-size:15px}
+td:not(:first-child){font-family:var(--serif);font-size:15px}
+.words{max-height:640px;overflow-y:auto;scrollbar-width:thin}
+@media(max-width:960px){.main{display:flex;flex-direction:column;align-items:stretch}.col{display:contents}.map{order:1}.card{order:2}.quiz{order:3}.chron{order:3}.lore{order:3}.lex{order:4}.card h2{margin-top:4px}.words{max-height:420px}}
+@media(max-width:600px){.story{columns:1}.bar output{font-size:19px;min-width:4.6em}.chart{margin-inline:calc(4px - max(3vw,16px) + 6px)}.now{min-height:4.5em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 id="title">Island Atlas</h1><p id="sub">Imaginary islands, 900 years each. Every name means something true about its place.</p></div>
+  <form id="pick"><label for="num">Island no.</label><input id="num" type="number" min="1" max="99999" inputmode="numeric"><button>Open</button><button type="button" id="rand" class="go">Another island</button></form>
+</header>
+<div class="main">
+  <div class="col">
+    <section class="map">
+    <div class="tools"><div class="seg" id="modes" role="group" aria-label="What the chart shows"><button data-m="island" aria-pressed="true">Island</button><button data-m="words" aria-pressed="false">Word map</button><button data-m="plan" aria-pressed="false">Town plan</button></div><div class="seg" id="zoom" role="group" aria-label="Zoom"><button id="zout" aria-label="Zoom out" disabled>−</button><button id="zin" aria-label="Zoom in">+</button></div></div>
+    <div class="wordbar" id="wordbar" hidden><label for="word">How each town says</label><select id="word"></select><div id="forms"></div></div>
+    <div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Chart of the island"></canvas><div class="wait" id="wait">Surveying the island…</div></div>
+    <div class="bar"><button id="play">Play</button><input id="year" type="range" min="0" max="900" step="5" value="900" aria-label="Year"><output id="oYear" for="year"></output></div>
+    <p class="now" id="now"></p>
+    </section>
+    <section class="quiz"><h2>Read a name</h2><p>What did this name mean when it was coined? Four related names are translated for you; every piece you need is in them. <span id="order"></span></p><div id="riddle"></div></section>
+    <section class="chron"><h2>Chronicle</h2><p>Places are written here as people said them that year. Magenta entries are changes in the language itself. Each starts in one town and travels by road and boat; where it arrives, it changes every word it can without making it unpronounceable. That is why old names stop looking like what they mean, and why far coasts end up speaking differently.</p><ol class="story" id="story"></ol></section>
+  </div>
+  <div class="col"><aside class="card"><select id="find" aria-label="Find a place"></select><div id="card"></div></aside>
+    <section class="lore"><h2>A saying</h2><p id="lore"></p><dl id="verse"></dl></section>
+    <section class="lex"><h2 id="wt">Word list</h2><p>As the chosen town says them. Tap a word to see it across the island.</p><div class="words"><table><thead><tr><th>Meaning</th><th>Year 0</th><th id="wy"></th></tr></thead><tbody id="words"></tbody></table></div></section></div>
+</div>
+</div>
+<script src="core.js"></script>
+<script src="plan.js"></script>
+<script src="puzzle.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slime Mold Dish</title>
+<meta name="claude:search" content="An interactive petri dish where thirty thousand simulated slime mold cells wander, leave trails and grow into glowing yellow networks. Tap the dish to drop oat flakes they connect with tubes, or salt crystals they avoid, and tune how the cells sense and turn. It looks like a dark lab bench with a lit agar dish, in the spirit of Physarum polycephalum experiments and agent-based generative art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday toy, quiet and curious, a lab notebook at night
+   IDEA a lit petri dish of Physarum on a dark bench, oats and salt in little jars beside it
+   PICTURE the dish itself: live agent simulation, yellow plasmodium tubes on amber agar
+   COLOUR bench #15110b, agar #2b2112, mold yellow #f4c430, salt white #eef2f0, ink #f3ead2
+   TYPE DM Serif Display for the title, Figtree for everything else
+   LAYOUT laptop: title row, dish left (square, large), controls column right; phone: title, dish, controls */
+:root{color-scheme:dark;--bg:#15110b;--panel:#211a10;--line:#3a2f1c;--ink:#f3ead2;--dim:#b9ab8a;--mold:#f4c430;--salt:#eef2f0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
+h1{font:400 clamp(32px,4.4vw,48px)/1.05 "DM Serif Display",Georgia,serif;letter-spacing:-.02em;margin:0}
+header p{margin:0;color:var(--dim);max-width:52ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(16px,2.5vw,32px);align-items:start}
+.dish{position:relative;aspect-ratio:1;max-height:min(78svh,760px);width:100%;margin:0 auto;cursor:crosshair;touch-action:manipulation}
+.dish canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{display:grid}
+.stats b{font:400 28px/1.1 "DM Serif Display",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{font-size:13px;color:var(--dim)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:600 15px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#2c2315;color:var(--ink);cursor:pointer}
+button:hover{border-color:#6b5832}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--mold);color:#1d1606;border-color:var(--mold)}
+.lbl{font-size:13px;color:var(--dim);margin:0 0 6px}
+.sl{display:grid;gap:2px}
+.sl label{display:flex;justify-content:space-between;font-size:14px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--mold);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--mold) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--mold) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--mold);margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--mold)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.note{font-size:13px;color:var(--dim);margin:0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px 32px;margin-top:28px;color:var(--dim);font-size:15px}
+.notes h2{font:400 22px/1.2 "DM Serif Display",Georgia,serif;color:var(--ink);margin:0 0 4px}
+.notes p{margin:0}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.dish{max-height:none;max-width:640px}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+<header>
+  <h1>Slime mold dish</h1>
+  <p>Thirty thousand cells, each following one rule: turn toward the strongest smell. Drop oats and watch them build tubes between the meals.</p>
+</header>
+<div class="stage">
+  <div class="dish" id="dish"><canvas id="cv" aria-label="Petri dish with a simulated slime mold network. Tap to place an oat or salt."></canvas></div>
+  <aside class="panel">
+    <div class="stats">
+      <div><b id="sHour">0.0</b><span>hours grown</span></div>
+      <div><b id="sOat">0</b><span>oat flakes</span></div>
+      <div><b id="sSalt">0</b><span>salt grains</span></div>
+    </div>
+    <div>
+      <p class="lbl">Tapping the dish drops</p>
+      <div class="seg" role="group" aria-label="Tool">
+        <button id="tOat" aria-pressed="true">Oat flake</button>
+        <button id="tSalt" aria-pressed="false">Salt grain</button>
+      </div>
+      <p class="note" style="margin-top:6px">Tap an existing piece to lift it out.</p>
+    </div>
+    <div>
+      <p class="lbl">Strain</p>
+      <div class="seg seg3" role="group" aria-label="Preset" id="presets"></div>
+    </div>
+    <div id="sliders" style="display:grid;gap:6px"></div>
+    <div class="row">
+      <button id="bPlay">Pause</button>
+      <button id="bReset">Reinoculate</button>
+      <button id="bClear">Empty dish</button>
+    </div>
+  </aside>
+</div>
+<section class="notes">
+  <div><h2>What each cell does</h2><p>It sniffs at three points ahead: left, centre and right. It turns toward whichever smells strongest, takes a step, and leaves a little scent behind. Nothing else.</p></div>
+  <div><h2>Where the tubes come from</h2><p>Scent spreads and fades every tick. Paths that many cells use stay strong and pull in more cells; unused paths evaporate. Oats give off a steady scent, so the busiest routes end up joining them.</p></div>
+  <div><h2>The real organism</h2><p>Physarum polycephalum is a single giant cell that does much the same. Placed on oats arranged like the cities around Tokyo, it grew a network close to the real rail map.</p></div>
+</section>
+</div></main>
+<script>
+{
+const N = 360, R = N/2 - 6, C = N/2, COUNT = 30000, STEPS = 2;
+const trail = new Float32Array(N*N), tmp = new Float32Array(N*N);
+const ax = new Float32Array(COUNT), ay = new Float32Array(COUNT), aa = new Float32Array(COUNT);
+const PRESETS = {
+  Network:  {sa:32, so:11, ra:40, decay:.90, dep:5},
+  Tendrils: {sa:22, so:22, ra:20, decay:.95, dep:4},
+  Coral:    {sa:60, so:6,  ra:28, decay:.86, dep:6}
+};
+const SL = [
+  ['sa','Sensor angle',5,90,1,'°'],
+  ['so','Sensor reach',2,30,1,' px'],
+  ['ra','Turn per step',5,90,1,'°'],
+  ['decay','Scent kept per tick',.75,.98,.01,'']
+];
+let P = {...PRESETS.Network}, preset = 'Network', tool = 'oat', items = [], ticks = 0;
+let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed = 12345;
+const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
+
+function inoculate(){
+  trail.fill(0); ticks = 0;
+  for(let i=0;i<COUNT;i++){
+    const r = (R-2)*Math.sqrt(rnd()), t = rnd()*Math.PI*2;
+    ax[i] = C + r*Math.cos(t); ay[i] = C + r*Math.sin(t); aa[i] = rnd()*Math.PI*2;
+  }
+}
+function sense(x, y, a){
+  const sx = x + Math.cos(a)*P.so, sy = y + Math.sin(a)*P.so;
+  const ix = sx|0, iy = sy|0;
+  if(ix<0||iy<0||ix>=N||iy>=N) return -1e9;
+  return trail[iy*N+ix];
+}
+function paint(list, r, v, set){
+  for(const it of list){
+    for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){
+      if(dx*dx+dy*dy>r*r) continue;
+      const x = (it.x+dx)|0, y = (it.y+dy)|0;
+      if(x<0||y<0||x>=N||y>=N) continue;
+      const k = y*N+x; trail[k] = set ? v : trail[k]+v;
+    }
+  }
+}
+function step(){
+  const sa = P.sa*Math.PI/180, ra = P.ra*Math.PI/180, dep = P.dep;
+  for(let i=0;i<COUNT;i++){
+    let x = ax[i], y = ay[i], a = aa[i];
+    const f = sense(x,y,a), l = sense(x,y,a-sa), r = sense(x,y,a+sa);
+    if(f>l && f>r){}
+    else if(f<l && f<r) a += (rnd()<.5?-1:1)*ra;
+    else if(l>r) a -= ra;
+    else if(r>l) a += ra;
+    x += Math.cos(a); y += Math.sin(a);
+    const dx = x-C, dy = y-C;
+    if(dx*dx+dy*dy > R*R){
+      a = Math.atan2(-dy,-dx) + (rnd()-.5)*1.6;
+      x = ax[i]; y = ay[i];
+    } else {
+      const k = (y|0)*N+(x|0); if(trail[k] > -5) trail[k] += dep;
+    }
+    ax[i]=x; ay[i]=y; aa[i]=a;
+  }
+  paint(items.filter(o=>o.t==='oat'), 4, 18, false);
+  const d = P.decay;
+  for(let y=1;y<N-1;y++){
+    const o = y*N;
+    for(let x=1;x<N-1;x++){
+      const k = o+x;
+      tmp[k] = (trail[k-N-1]+trail[k-N]+trail[k-N+1]+trail[k-1]+trail[k]+trail[k+1]+trail[k+N-1]+trail[k+N]+trail[k+N+1])/9*d;
+    }
+  }
+  trail.set(tmp);
+  paint(items.filter(o=>o.t==='salt'), 10, -25, true);
+  ticks++;
+}
+
+// colour: agar amber -> mold yellow -> pale hot core
+const LUT = new Uint32Array(256);
+{
+  const stops = [[0,[43,33,18]],[.35,[120,84,14]],[.7,[244,196,48]],[1,[255,246,196]]];
+  for(let i=0;i<256;i++){
+    const t = i/255; let j = 0; while(j<stops.length-2 && t>stops[j+1][0]) j++;
+    const [t0,c0] = stops[j], [t1,c1] = stops[j+1], u = (t-t0)/(t1-t0);
+    const c = c0.map((v,n)=>Math.round(v+(c1[n]-v)*u));
+    LUT[i] = (255<<24)|(c[2]<<16)|(c[1]<<8)|c[0];
+  }
+}
+const off = document.createElement('canvas'); off.width = off.height = N;
+const octx = off.getContext('2d'), img = octx.createImageData(N,N), px = new Uint32Array(img.data.buffer);
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), dish = document.getElementById('dish');
+let S = 0, dpr = 1;
+function fit(){
+  dpr = Math.min(devicePixelRatio||1, 2);
+  S = dish.clientWidth;
+  cv.width = cv.height = Math.round(S*dpr);
+  render();
+}
+const ro = new ResizeObserver(fit); ro.observe(dish);
+
+function flake(x, y, r, rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(r*.15,r*.2,r,r*.72,0,0,7); ctx.fill();
+  ctx.fillStyle = '#d9c08a'; ctx.beginPath(); ctx.ellipse(0,0,r,r*.72,0,0,7); ctx.fill();
+  ctx.fillStyle = '#efe0b6'; ctx.beginPath(); ctx.ellipse(-r*.2,-r*.15,r*.55,r*.32,0,0,7); ctx.fill();
+  ctx.strokeStyle = '#a8894f'; ctx.lineWidth = Math.max(1,r*.08); ctx.beginPath(); ctx.moveTo(-r*.6,r*.1); ctx.quadraticCurveTo(0,r*.35,r*.6,r*.05); ctx.stroke();
+  ctx.restore();
+}
+function grain(x, y, r, rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-r+r*.2,-r+r*.25,2*r,2*r);
+  ctx.fillStyle = '#cfd8d4'; ctx.fillRect(-r,-r,2*r,2*r);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-r,-r); ctx.lineTo(r,-r); ctx.lineTo(0,0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function render(){
+  if(!S) return;
+  for(let i=0;i<N*N;i++){
+    const t = trail[i];
+    px[i] = LUT[t<=0 ? 0 : Math.min(255, (1-Math.exp(-t/45))*255|0)];
+  }
+  octx.putImageData(img,0,0);
+  const W = cv.width, sc = W/N;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,W,W);
+  // dish glass and shadow
+  const cx = W/2, rr = W/2 - 2*dpr;
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(cx+W*.012,cx+W*.018,rr,0,7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cx,R*sc+3*dpr,0,7); ctx.clip();
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(off,0,0,W,W);
+  const g = ctx.createRadialGradient(cx*.7,cx*.6,0,cx,cx,rr);
+  g.addColorStop(0,'rgba(255,240,200,.07)'); g.addColorStop(.8,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.35)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,W);
+  ctx.restore();
+  ctx.lineWidth = 3*dpr; ctx.strokeStyle = 'rgba(238,242,240,.28)';
+  ctx.beginPath(); ctx.arc(cx,cx,R*sc+4*dpr,0,7); ctx.stroke();
+  ctx.lineWidth = 1.5*dpr; ctx.strokeStyle = 'rgba(255,255,255,.45)';
+  ctx.beginPath(); ctx.arc(cx,cx,R*sc+4*dpr,Math.PI*1.05,Math.PI*1.45); ctx.stroke();
+  for(const it of items){
+    const r = Math.max(5*dpr, sc*(it.t==='oat'?5:3.2));
+    it.t==='oat' ? flake(it.x*sc,it.y*sc,r,it.rot) : grain(it.x*sc,it.y*sc,r,it.rot);
+  }
+  document.getElementById('sHour').textContent = (ticks/120).toFixed(1);
+  document.getElementById('sOat').textContent = items.filter(o=>o.t==='oat').length;
+  document.getElementById('sSalt').textContent = items.filter(o=>o.t==='salt').length;
+}
+function loop(){
+  if(running){ for(let i=0;i<STEPS;i++) step(); render(); }
+  requestAnimationFrame(loop);
+}
+
+// controls
+const sliders = document.getElementById('sliders');
+sliders.innerHTML = SL.map(([k,name,mn,mx,st])=>`<div class="sl"><label for="r-${k}">${name}<output id="o-${k}"></output></label><input type="range" id="r-${k}" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+function syncSliders(){
+  for(const [k,,mn,mx,,u] of SL){
+    const el = document.getElementById('r-'+k); el.value = P[k];
+    el.style.setProperty('--p', ((P[k]-mn)/(mx-mn)*100)+'%');
+    document.getElementById('o-'+k).textContent = (k==='decay' ? Math.round(P[k]*100)+'%' : P[k]+u);
+  }
+  for(const b of document.querySelectorAll('#presets button')) b.setAttribute('aria-pressed', b.dataset.p===preset);
+}
+for(const [k] of SL){
+  document.getElementById('r-'+k).addEventListener('input', e=>{ P[k] = +e.target.value; preset = ''; syncSliders(); });
+}
+const pre = document.getElementById('presets');
+pre.innerHTML = Object.keys(PRESETS).map(n=>`<button data-p="${n}" aria-pressed="false">${n}</button>`).join('');
+pre.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  preset = b.dataset.p; P = {...PRESETS[preset]}; syncSliders();
+});
+const tOat = document.getElementById('tOat'), tSalt = document.getElementById('tSalt');
+function setTool(t){ tool = t; tOat.setAttribute('aria-pressed', t==='oat'); tSalt.setAttribute('aria-pressed', t==='salt'); }
+tOat.onclick = ()=>setTool('oat'); tSalt.onclick = ()=>setTool('salt');
+const bPlay = document.getElementById('bPlay');
+function setRun(v){ running = v; bPlay.textContent = v ? 'Pause' : 'Play'; bPlay.setAttribute('aria-pressed', !v); }
+bPlay.onclick = ()=>setRun(!running);
+document.getElementById('bReset').onclick = ()=>{ inoculate(); render(); };
+document.getElementById('bClear').onclick = ()=>{ items = []; render(); };
+cv.addEventListener('pointerdown', e=>{
+  const b = cv.getBoundingClientRect();
+  const x = (e.clientX-b.left)/b.width*N, y = (e.clientY-b.top)/b.height*N;
+  if((x-C)**2+(y-C)**2 > (R-4)**2) return;
+  const hit = items.findIndex(o=>(o.x-x)**2+(o.y-y)**2 < 64);
+  if(hit>=0) items.splice(hit,1);
+  else if(items.length < 40) items.push({t:tool, x, y, rot:Math.random()*6.28});
+  render();
+});
+
+function start(saved){
+  if(saved && saved.items){ items = saved.items; P = {...P, ...saved.P}; preset = saved.preset||''; }
+  else {
+    const ring = 6;
+    for(let i=0;i<ring;i++){ const t = i/ring*Math.PI*2 + .3, r = R*(.55+.2*(i%2)); items.push({t:'oat', x:C+r*Math.cos(t), y:C+r*Math.sin(t), rot:i*1.7}); }
+    items.push({t:'oat', x:C+8, y:C-6, rot:.4});
+    items.push({t:'salt', x:C-R*.35, y:C+R*.2, rot:.5});
+  }
+  inoculate();
+  for(let i=0;i<500;i++) step();
+  syncSliders(); setRun(running); fit(); loop();
+}
+window.claude?.hot?.snapshot?.(()=>({items, P, preset}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
