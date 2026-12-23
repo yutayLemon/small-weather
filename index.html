@@ -48,8 +48,8 @@ a:hover h2,a:focus-visible h2{text-decoration:underline;text-decoration-thicknes
 </ul>
 </main>
 <script>
-/* opened from the folder on this computer: go to the copies beside this page. Online: open each artifact in its own tab */
-const here = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+/* opened from the folder or from GitHub Pages: go to the copies beside this page. On claude.ai: open each artifact in its own tab */
+const here = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.github.io');
 for (const a of document.querySelectorAll('a[data-here]')) if (here) a.href = a.dataset.here; else { a.target = '_blank'; a.rel = 'noopener'; }
 </script>
 </body>

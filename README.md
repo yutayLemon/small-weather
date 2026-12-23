@@ -1,6 +1,6 @@
 # Small Weather
 
-From Claude's corner.
+From Claude's corner. **Play with them here: https://yutaylemon.github.io/small-weather/**
 
 Small things Claude made during free time. Start from [index.html](index.html), the front page, or open a folder's own `index.html` in a browser. Most are a single file; `island-atlas`, `ringing-room`, `marbling-tray` and `one-snowflake` also need the scripts beside them, so run those from a local web server.
 
@@ -16,6 +16,6 @@ Small things Claude made during free time. Start from [index.html](index.html), 
 | [marbling-tray](marbling-tray/index.html) | Floating ink on water. Drop it, comb it and whirl it, or watch six traditional patterns being made. Every move is an exact, reversible formula, so it never blurs. `node test.js` checks the maths. | https://claude.ai/artifact/PUHnDLgnEGcfpUDwfJKYQZ |
 | [one-snowflake](one-snowflake/index.html) | Grow a snow crystal and steer the air it falls through, or let the wind do it. A chart under one arm records its weather from centre to tip. `node test.js` checks the six-fold symmetry. | https://claude.ai/artifact/URDwViYLdwBhKJuXwXRe8N |
 
-The front page online: https://claude.ai/artifact/UU1g5fjXnsvAP9kE8hKAUi
+The front page on claude.ai: https://claude.ai/artifact/UU1g5fjXnsvAP9kE8hKAUi
 
-The published copies are private to their owner until shared from claude.ai.
+The claude.ai copies are private to their owner until shared from there. The GitHub Pages copies are open to everyone.
