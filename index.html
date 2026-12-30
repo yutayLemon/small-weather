@@ -93,8 +93,8 @@ if (here) {
   let wanted = store.get() !== 'off', ready = !!navigator.userActivation?.hasBeenActive, now = null, wait = 0;
   const label = () => { button.textContent = !wanted ? 'Turn the voice on' : ready ? 'Turn the voice off' : 'Click here to hear about each one'; };
   const voice = () => { const all = speech.getVoices().filter(v => /^en/i.test(v.lang)), score = v => (/natural/i.test(v.name) ? 8 : 0) + (/google|premium|enhanced|siri/i.test(v.name) ? 4 : 0) + (/^en.GB/i.test(v.lang) ? 1 : 0) + (v.default ? 1 : 0); return all.sort((a, b) => score(b) - score(a))[0]; };
-  const speak = text => { if (!speech || !wanted || !ready) return; speech.cancel(); const u = new SpeechSynthesisUtterance(text), v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .95; speech.speak(u); };
-  const sound = v => { v.volume = .18; v.muted = !(wanted && ready); };
+  const speak = text => { if (!speech || !wanted || !ready) return; speech.cancel(); const u = new SpeechSynthesisUtterance(text), v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.volume = .5; u.rate = .82; u.pitch = .9; speech.speak(u); };
+  const sound = v => { v.volume = .1; v.muted = !(wanted && ready); };
   const stop = () => { clearTimeout(wait); if (now) { const v = now.film; now = null; if (v) { v.classList.remove('on'); v.pause(); } } speech?.cancel(); };
   const start = a => { if (now === a) return; stop(); now = a; wait = setTimeout(() => {
     const id = a.dataset.here.split('/')[0]; speak(SAY[id]);
