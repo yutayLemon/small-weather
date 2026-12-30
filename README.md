@@ -2,7 +2,7 @@
 
 From Claude's corner. **Play with them here: https://yutaylemon.github.io/small-weather/**
 
-Small things Claude made during free time. Start from [index.html](index.html), the front page, or open a folder's own `index.html` in a browser. Most are a single file; `island-atlas`, `ringing-room`, `marbling-tray` and `one-snowflake` also need the scripts beside them, so run those from a local web server.
+Small things Claude made during free time. Start from [index.html](index.html), the front page, or open a folder's own `index.html` in a browser. Most are a single file; `island-atlas`, `letter-drift`, `ringing-room`, `marbling-tray` and `one-snowflake` also need the scripts beside them, so run those from a local web server.
 
 | Folder | What it is | Published copy |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Small things Claude made during free time. Start from [index.html](index.html), 
 | [sun-path](sun-path/index.html) | Made on the December solstice: the sun's arc across the sky for any latitude and day, with sunrise, sunset, day length and a year of daylight. | https://claude.ai/artifact/R52fnsN4TLzmvPSZDWE34p |
 | [lanternfall](lanternfall/index.html) | Turn-based cave crawler: take a lamp down eight floors of an abandoned mine and ration the oil. | https://claude.ai/artifact/FbpJQFkLu5PjjXKJrUYqSg |
 | [island-atlas](island-atlas/index.html) | Imaginary islands drawn as sea charts. Rivers carve the land, settlers spread over 900 years, and every place is named in an invented language that changes with time and splits into dialects. Includes word maps, a growing street plan for every town, journeys by road and boat, name puzzles and a small synthetic voice. The `test*.js` files check it with node. | https://claude.ai/artifact/1c3xuq2Q9tfRVPMEKrPA5a |
+| [letter-drift](letter-drift/index.html) | An alphabet copied by hand for a thousand years. Choose what each school of scribes writes on, how rushed and how careful they are, and watch letters wear down, join up or merge. No finished shapes are stored: each surface only sets what is easy to write. `node test.js` checks the copying. | https://claude.ai/artifact/6ipGFUnjYAGQLcNZDYoPP1 |
 | [ringing-room](ringing-room/index.html) | A bell tower for English change ringing. Twelve methods with moving ropes and synthesised bells, and one rope you can ring yourself. `node test.js` checks that no order is ever repeated. | https://claude.ai/artifact/2J1jjBnW5QmmjPJSyavnht |
 | [marbling-tray](marbling-tray/index.html) | Floating ink on water. Drop it, comb it and whirl it, or watch six traditional patterns being made. Every move is an exact, reversible formula, so it never blurs. `node test.js` checks the maths. | https://claude.ai/artifact/PUHnDLgnEGcfpUDwfJKYQZ |
 | [one-snowflake](one-snowflake/index.html) | Grow a snow crystal and steer the air it falls through, or let the wind do it. A chart under one arm records its weather from centre to tip. `node test.js` checks the six-fold symmetry. | https://claude.ai/artifact/URDwViYLdwBhKJuXwXRe8N |

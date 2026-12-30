@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Drift</title>
+<meta name="claude:search" content="Letter Drift copies an alphabet by hand for a thousand years. Choose what each school of scribes writes on (stone, wood, palm leaf, wax, parchment or paper), how hurried and how careful they are, and see letters wear down, join up or become each other. Type your own words, found new schools, and compare how much they can still read of one another.">
+<link rel="icon" href="icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&family=Literata:opsz,wght@7..72,500&display=swap" rel="stylesheet">
+<style>
+/* IDEA a museum wall painted oxide red. PICTURE each specimen is its own real material; everything else is quiet lettering on the wall */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--wall:#4a1a17;--deep:#38110f;--line:#8c5148;--ink:#fbeee6;--dim:#e0b9ad;--lit:#ffd08a;--head:Literata,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 16px/1.5 Commissioner,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:30px max(3vw,16px) 64px}
+h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,5vw,50px)}
+h2{font-size:27px;margin:44px 0 6px}
+h3{font-size:20px}
+p{margin:0;max-width:68ch}
+.lead,.dim{color:var(--dim)}
+.lead{margin:6px 0 20px;font-size:17px}
+button,select,input[type=text]{font:600 15px/1.2 Commissioner,system-ui,sans-serif;min-height:44px;padding:0 15px;border-radius:3px;border:1px solid var(--line);background:var(--deep);color:var(--ink)}
+input[type=text]{font-weight:400;font-size:17px;width:100%}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button.main,button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+label,.lab{display:block;font-size:14px;color:var(--dim);margin-bottom:5px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grow{flex:1 1 280px}
+.time{display:flex;gap:14px;align-items:center;margin:16px 0 22px}
+.time output{font:500 26px/1 var(--head);min-width:5.2em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--lit);width:100%;height:44px;margin:0;display:block;cursor:pointer}
+.school{margin-bottom:26px}
+.school header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:8px}
+.school header p{max-width:none;font-size:15px;color:var(--dim)}
+canvas{display:block;width:100%}
+.spec{border-radius:3px;box-shadow:0 10px 24px #0006}
+.eras{position:relative;display:flex;margin-top:9px;height:44px}
+.eras button{border-radius:0;border-color:var(--wall);border-width:0 1px;color:#1d0c09;padding:0 9px;overflow:hidden;text-align:left;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.eras button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--deep),inset 0 0 0 5px var(--lit)}
+.eras i{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--lit);pointer-events:none}
+.eras .gap{pointer-events:none}
+.panel{background:var(--deep);border-radius:4px;padding:20px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px 36px}
+.panel button{background:var(--wall)}
+.panel button[aria-pressed=true]{background:var(--ink)}
+.on{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.why{font-size:15px;margin-top:12px;color:var(--dim)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-top:-8px}
+.two{display:grid;grid-template-columns:290px 1fr;gap:20px 36px;margin-top:14px}
+.wide{overflow-x:auto;margin-top:12px;background:var(--deep);border-radius:4px}
+.wide canvas{min-width:920px;cursor:pointer}
+ol{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow:auto}
+li{display:grid;grid-template-columns:3.4em 1fr;padding:6px 0;border-top:1px solid #ffffff1c}
+li time{color:var(--lit);font-variant-numeric:tabular-nums}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;margin-top:44px}
+.notes h2{margin-top:0}
+.notes div p+p{margin-top:9px}
+@media(max-width:800px){.panel,.two,.notes{grid-template-columns:1fr}.notes{gap:26px}.time{flex-wrap:wrap}.time input{order:3;flex:1 0 100%}.time output{margin-left:auto}}
+@media(max-width:430px){.on{grid-template-columns:1fr 1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Letter Drift</h1>
+<p class="lead">An alphabet, copied by hand for a thousand years. You choose what it’s written on.</p>
+
+<div class="row">
+  <div class="grow"><label for="text">Your words</label><input type="text" id="text" maxlength="48" autocomplete="off" spellcheck="false"></div>
+  <div><label for="kind">First alphabet</label><select id="kind"><option value="roman">Roman capitals</option><option value="invented">Invented signs</option></select></div>
+  <button id="again">Run history again</button>
+</div>
+<div class="time"><button class="main" id="play">Play</button><input type="range" id="year" min="0" max="1000" step="10" value="1000" aria-label="Year"><output id="yr" for="year"></output></div>
+
+<div id="schools"></div>
+
+<div class="row" style="margin-bottom:22px"><button id="split">Change conditions from here</button><button id="found">Found a new school here</button><button id="write">Watch it written</button><p class="dim" id="hint" style="align-self:center;flex:1 1 260px"></p></div>
+
+<section class="panel" aria-labelledby="ph">
+  <div><h3 id="ph"></h3><div class="on" id="on"></div><p class="why" id="why"></p></div>
+  <div><label for="hurry">Pace of work</label><input type="range" id="hurry" min="0" max="1" step=".05"><div class="ends"><span>unhurried</span><span>rushed</span></div>
+  <label for="care" style="margin-top:14px">Teaching</label><input type="range" id="care" min="0" max="1" step=".05"><div class="ends"><span>careless</span><span>strict</span></div>
+  <button id="drop" style="margin-top:16px"></button></div>
+</section>
+
+<h2 id="dh">How each letter came down</h2>
+<p class="dim">Oldest at the top. Choose a letter to follow it.</p>
+<div class="wide" tabindex="0" role="region" aria-labelledby="dh"><canvas id="descent"></canvas></div>
+<div class="two">
+  <div><label for="letter">Letter</label><select id="letter" style="width:100%;margin-bottom:12px"></select><canvas id="big" class="spec"></canvas><p class="dim" id="bigt" style="margin-top:10px;font-size:15px"></p></div>
+  <div><h3 id="sh"></h3><ol id="story" tabindex="0" aria-labelledby="sh"></ol></div>
+</div>
+
+<div class="notes">
+  <div><h2>How the copying works</h2><p>Every ten years a scribe copies the alphabet from the last one, with an eye on books 150 years older. Small slips creep in. A slip stays if it saves effort on that surface, and goes if it makes the letter too hard to recognise or too much like another.</p><p>No finished shape is stored for any surface. Common letters are written more, so they wear down first.</p></div>
+  <div><h2>What really happened</h2><p>Runes, first cut in wood, have almost no level strokes, which would run along the grain and be hard to see. Burmese and Odia letters are round, and the usual explanation is that straight cuts can split a palm leaf.</p><p>Romans made G by adding a stroke to C. J, U and W came later, so here they’re written with I, V and VV.</p></div>
+</div>
+</main>
+<script src="script.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
