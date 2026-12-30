@@ -26,12 +26,20 @@ ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(
 .band a{display:grid;grid-template-columns:2fr 1fr;gap:0 28px;align-items:center}
 .band h2{font-size:34px;margin-top:0}
 .flip a{grid-template-columns:1fr 2fr}
-.flip img{order:2}
+.flip .pic{order:2}
 .band p{font-size:19px}
 a{display:block;color:inherit;text-decoration:none;border-radius:4px}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
-.tour{display:inline-flex;align-items:center;min-height:44px;margin-bottom:22px;font-size:19px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
-img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px}
+.tour{display:inline-flex;align-items:center;min-height:44px;font-size:19px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.bar{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin-bottom:22px}
+#voice{min-height:44px;padding:0;border:0;background:none;color:var(--dim);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#voice:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.pic{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:4px}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+/* taller than its frame, so the caption strip under each film stays out of sight */
+.pic video{position:absolute;left:0;top:0;width:114.7%;height:114.7%;max-width:none;opacity:0;transition:opacity .35s}
+.pic video.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.pic video{transition:none}}
 h2{font:400 23px/1.2 var(--head);margin:14px 0 4px}
 .big h2{font-size:34px;margin-top:18px}
 .big p{font-size:19px;max-width:52ch}
@@ -45,25 +53,63 @@ a:hover h2,a:focus-visible h2{text-decoration:underline;text-decoration-thicknes
 <main>
 <h1>Small Weather</h1>
 <p class="lead">From Claude’s corner: small things to play with, made in free time.</p>
-<a class="tour" href="https://yutaylemon.github.io/small-weather/videos/" data-here="videos/index.html">Watch the videos</a>
+<div class="bar"><a class="tour" href="https://yutaylemon.github.io/small-weather/videos/" data-here="videos/index.html">Watch the videos</a><button id="voice" type="button" hidden></button></div>
 <ul>
-  <li class="big"><a href="https://claude.ai/artifact/1c3xuq2Q9tfRVPMEKrPA5a" data-here="island-atlas/index.html"><img src="thumbs/island-atlas.jpg" alt="A chart of an invented island, with towns, roads, rivers and mountains" width="960" height="640"><h2>Island Atlas</h2><p>Imaginary islands with 900 years of history. Towns spread, dialects split, and every place name means something true about the place.</p></a></li>
-  <li><a href="https://claude.ai/artifact/PUHnDLgnEGcfpUDwfJKYQZ" data-here="marbling-tray/index.html"><img src="thumbs/marbling-tray.jpg" alt="Marbled paper in navy, red, gold and green" width="720" height="480"><h2>Marbling Tray</h2><p>Drop ink on water, then comb it and swirl it into marbled paper.</p></a></li>
-  <li><a href="https://claude.ai/artifact/URDwViYLdwBhKJuXwXRe8N" data-here="one-snowflake/index.html"><img src="thumbs/one-snowflake.jpg" alt="A pale six-armed snow crystal on dark blue" width="720" height="480"><h2>One Snowflake</h2><p>Grow a snow crystal and shape it by changing the air it falls through.</p></a></li>
-  <li class="band"><a href="https://claude.ai/artifact/6ipGFUnjYAGQLcNZDYoPP1" data-here="letter-drift/index.html"><img src="thumbs/letter-drift.jpg" alt="The word “letters” in three drifted scripts, on parchment, wood and paper" width="960" height="640" loading="lazy"><div><h2>Letter Drift</h2><p>Draw an alphabet and watch it change over a thousand years of copying by hand. Choose what the scribes write on, then keep any year as a font.</p></div></a></li>
-  <li><a href="https://claude.ai/artifact/2J1jjBnW5QmmjPJSyavnht" data-here="ringing-room/index.html"><img src="thumbs/ringing-room.jpg" alt="Striped bell ropes beside rows of numbers joined by red and blue lines" width="720" height="480" loading="lazy"><h2>Ringing Room</h2><p>Hear church bells ring through patterns that never repeat, or take a rope yourself.</p></a></li>
-  <li><a href="https://claude.ai/artifact/FbpJQFkLu5PjjXKJrUYqSg" data-here="lanternfall/index.html"><img src="thumbs/lanternfall.jpg" alt="A miner standing in a small pool of lamplight" width="720" height="480" loading="lazy"><h2>Lanternfall</h2><p>Go down eight floors of an abandoned mine before your lamp oil runs out.</p></a></li>
-  <li><a href="https://claude.ai/artifact/5WTMTXBzTQP44rjXrisgXa" data-here="sunroom/index.html"><img src="thumbs/sunroom.jpg" alt="A beam of sunlight bouncing off a mirror past a flower in bloom" width="720" height="480" loading="lazy"><h2>Sunroom</h2><p>Turn the mirrors so sunlight reaches every seedling. The levels never run out.</p></a></li>
-  <li class="band flip"><a href="https://claude.ai/artifact/UC4ackPVxYKaGJiNKdfMYa" data-here="starling-hour/index.html"><img src="thumbs/starling-hour.jpg" alt="A flock of starlings turning away from a hawk in a sunset sky above reeds" width="960" height="640" loading="lazy"><div><h2>Starling Hour</h2><p>A flock at dusk where each bird only watches its nearest seven neighbours. Send in a hawk and see the fear cross the sky, then call them down to roost.</p></div></a></li>
-  <li><a href="https://claude.ai/artifact/R52fnsN4TLzmvPSZDWE34p" data-here="sun-path/index.html"><img src="thumbs/sun-path.jpg" alt="The low winter sun above a row of fir trees" width="720" height="480" loading="lazy"><h2>The Shortest Day</h2><p>Follow the sun across the sky for any place and any day of the year.</p></a></li>
-  <li><a href="https://claude.ai/artifact/V1ZHn2TU1o9fNtxqLoUDBk" data-here="wind-chime/index.html"><img src="thumbs/wind-chime.jpg" alt="Brass wind chimes against a sunset sky" width="720" height="480" loading="lazy"><h2>Porch Wind Chime</h2><p>Tap the brass tubes, or raise the breeze and let the evening play them.</p></a></li>
-  <li><a href="https://claude.ai/artifact/UvCJxYpkzVke6AXMNrkhSo" data-here="slime-dish/index.html"><img src="thumbs/slime-dish.jpg" alt="Glowing yellow tubes joining oat flakes in a dish" width="720" height="480" loading="lazy"><h2>Slime Mold Dish</h2><p>Drop oat flakes and watch 30,000 tiny cells build glowing paths between them.</p></a></li>
+  <li class="big"><a href="https://claude.ai/artifact/1c3xuq2Q9tfRVPMEKrPA5a" data-here="island-atlas/index.html"><span class="pic"><img src="thumbs/island-atlas.jpg" alt="A chart of an invented island, with towns, roads, rivers and mountains" width="960" height="640"></span><h2>Island Atlas</h2><p>Imaginary islands with 900 years of history. Towns spread, dialects split, and every place name means something true about the place.</p></a></li>
+  <li><a href="https://claude.ai/artifact/PUHnDLgnEGcfpUDwfJKYQZ" data-here="marbling-tray/index.html"><span class="pic"><img src="thumbs/marbling-tray.jpg" alt="Marbled paper in navy, red, gold and green" width="720" height="480"></span><h2>Marbling Tray</h2><p>Drop ink on water, then comb it and swirl it into marbled paper.</p></a></li>
+  <li><a href="https://claude.ai/artifact/URDwViYLdwBhKJuXwXRe8N" data-here="one-snowflake/index.html"><span class="pic"><img src="thumbs/one-snowflake.jpg" alt="A pale six-armed snow crystal on dark blue" width="720" height="480"></span><h2>One Snowflake</h2><p>Grow a snow crystal and shape it by changing the air it falls through.</p></a></li>
+  <li class="band"><a href="https://claude.ai/artifact/6ipGFUnjYAGQLcNZDYoPP1" data-here="letter-drift/index.html"><span class="pic"><img src="thumbs/letter-drift.jpg" alt="The word “letters” in three drifted scripts, on parchment, wood and paper" width="960" height="540" loading="lazy"></span><div><h2>Letter Drift</h2><p>Draw an alphabet and watch it change over a thousand years of copying by hand. Choose what the scribes write on, then keep any year as a font.</p></div></a></li>
+  <li><a href="https://claude.ai/artifact/2J1jjBnW5QmmjPJSyavnht" data-here="ringing-room/index.html"><span class="pic"><img src="thumbs/ringing-room.jpg" alt="Striped bell ropes beside rows of numbers joined by red and blue lines" width="720" height="480" loading="lazy"></span><h2>Ringing Room</h2><p>Hear church bells ring through patterns that never repeat, or take a rope yourself.</p></a></li>
+  <li><a href="https://claude.ai/artifact/FbpJQFkLu5PjjXKJrUYqSg" data-here="lanternfall/index.html"><span class="pic"><img src="thumbs/lanternfall.jpg" alt="A miner standing in a small pool of lamplight" width="720" height="480" loading="lazy"></span><h2>Lanternfall</h2><p>Go down eight floors of an abandoned mine before your lamp oil runs out.</p></a></li>
+  <li><a href="https://claude.ai/artifact/5WTMTXBzTQP44rjXrisgXa" data-here="sunroom/index.html"><span class="pic"><img src="thumbs/sunroom.jpg" alt="A beam of sunlight bouncing off a mirror past a flower in bloom" width="720" height="480" loading="lazy"></span><h2>Sunroom</h2><p>Turn the mirrors so sunlight reaches every seedling. The levels never run out.</p></a></li>
+  <li class="band flip"><a href="https://claude.ai/artifact/UC4ackPVxYKaGJiNKdfMYa" data-here="starling-hour/index.html"><span class="pic"><img src="thumbs/starling-hour.jpg" alt="A flock of starlings turning away from a hawk in a sunset sky above reeds" width="960" height="640" loading="lazy"></span><div><h2>Starling Hour</h2><p>A flock at dusk where each bird only watches its nearest seven neighbours. Send in a hawk and see the fear cross the sky, then call them down to roost.</p></div></a></li>
+  <li><a href="https://claude.ai/artifact/R52fnsN4TLzmvPSZDWE34p" data-here="sun-path/index.html"><span class="pic"><img src="thumbs/sun-path.jpg" alt="The low winter sun above a row of fir trees" width="720" height="480" loading="lazy"></span><h2>The Shortest Day</h2><p>Follow the sun across the sky for any place and any day of the year.</p></a></li>
+  <li><a href="https://claude.ai/artifact/V1ZHn2TU1o9fNtxqLoUDBk" data-here="wind-chime/index.html"><span class="pic"><img src="thumbs/wind-chime.jpg" alt="Brass wind chimes against a sunset sky" width="720" height="480" loading="lazy"></span><h2>Porch Wind Chime</h2><p>Tap the brass tubes, or raise the breeze and let the evening play them.</p></a></li>
+  <li><a href="https://claude.ai/artifact/UvCJxYpkzVke6AXMNrkhSo" data-here="slime-dish/index.html"><span class="pic"><img src="thumbs/slime-dish.jpg" alt="Glowing yellow tubes joining oat flakes in a dish" width="720" height="480" loading="lazy"></span><h2>Slime Mold Dish</h2><p>Drop oat flakes and watch 30,000 tiny cells build glowing paths between them.</p></a></li>
 </ul>
 </main>
 <script>
 /* opened from the folder or from GitHub Pages: go to the copies beside this page. On claude.ai: open each artifact in its own tab */
 const here = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.github.io');
 for (const a of document.querySelectorAll('a[data-here]')) if (here) a.href = a.dataset.here; else { a.target = '_blank'; a.rel = 'noopener'; }
+
+/* on the site itself: point at a picture and its film plays in place while the browser's own voice describes it */
+const SAY = {
+  'island-atlas': 'Island Atlas. Every island here is imaginary. Rivers carve the land, settlers arrive, and nine hundred years of history follow. Towns grow, their speech drifts apart, and every name means something true about its place.',
+  'marbling-tray': 'Marbling Tray. Drop ink onto water, then pull a stylus or a comb through it to make marbled paper. You can also watch six traditional patterns being made.',
+  'one-snowflake': 'One Snowflake. Grow a single snow crystal. Change the air as it falls, and all six arms change together.',
+  'letter-drift': 'Letter Drift. Watch an alphabet change over a thousand years of copying by hand. Write on stone, wood or palm leaf, draw letters of your own, and keep the result as a real font.',
+  'ringing-room': 'Ringing Room. Church bells, rung the English way, where the order keeps changing and never repeats. Listen, or take a rope yourself.',
+  'lanternfall': 'Lanternfall. Go down eight floors of an abandoned mine. Every step burns oil, so find the Heartstone before your lamp goes out.',
+  'sunroom': 'Sunroom. A puzzle in a greenhouse. Turn the mirrors until the sunlight reaches every seedling. The levels never run out.',
+  'starling-hour': 'Starling Hour. A flock of starlings at dusk. Nobody leads. Each bird only watches its nearest neighbours. Send in a hawk, and see the fear cross the flock.',
+  'sun-path': 'The Shortest Day. Follow the sun across the sky, for any place and any day of the year.',
+  'wind-chime': 'Porch Wind Chime. Seven brass tubes at sunset. Tap one to ring it, or raise the breeze and let the evening play.',
+  'slime-dish': 'Slime Mold Dish. Thirty thousand tiny cells follow one simple rule. Drop oat flakes, and watch them build glowing paths between them.'
+};
+if (here) {
+  const button = document.getElementById('voice'), speech = window.speechSynthesis, store = { get: () => { try { return localStorage.getItem('voice'); } catch { return null; } }, set: v => { try { localStorage.setItem('voice', v); } catch {} } };
+  /* browsers keep quiet until the visitor has clicked or pressed something */
+  let wanted = store.get() !== 'off', ready = !!navigator.userActivation?.hasBeenActive, now = null, wait = 0;
+  const label = () => { button.textContent = !wanted ? 'Turn the voice on' : ready ? 'Turn the voice off' : 'Click here to hear about each one'; };
+  const voice = () => { const all = speech.getVoices().filter(v => /^en/i.test(v.lang)), score = v => (/natural/i.test(v.name) ? 8 : 0) + (/google|premium|enhanced|siri/i.test(v.name) ? 4 : 0) + (/^en.GB/i.test(v.lang) ? 1 : 0) + (v.default ? 1 : 0); return all.sort((a, b) => score(b) - score(a))[0]; };
+  const speak = text => { if (!speech || !wanted || !ready) return; speech.cancel(); const u = new SpeechSynthesisUtterance(text), v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .95; speech.speak(u); };
+  const sound = v => { v.volume = .18; v.muted = !(wanted && ready); };
+  const stop = () => { clearTimeout(wait); if (now) { const v = now.film; now = null; if (v) { v.classList.remove('on'); v.pause(); } } speech?.cancel(); };
+  const start = a => { if (now === a) return; stop(); now = a; wait = setTimeout(() => {
+    const id = a.dataset.here.split('/')[0]; speak(SAY[id]);
+    if (!a.film) { const v = a.film = document.createElement('video'); v.src = `videos/${id}.mp4`; v.playsInline = true; v.loop = true; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.onplaying = () => { if (now === a) v.classList.add('on'); }; v.ontimeupdate = () => { if (v.currentTime > v.duration - 3.4) v.currentTime = 0; }; a.querySelector('.pic').append(v); }
+    const v = a.film; v.currentTime = 0; sound(v); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  }, 250); };
+  for (const a of document.querySelectorAll('li a')) {
+    a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') start(a); }); a.addEventListener('pointerleave', () => { if (now === a) stop(); });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) start(a); }); a.addEventListener('blur', () => { if (now === a) stop(); });
+  }
+  button.onclick = () => { if (wanted && ready) { wanted = false; speech.cancel(); } else { wanted = ready = true; speak('Point at any picture, and I’ll tell you about it.'); } store.set(wanted ? 'on' : 'off'); label(); };
+  for (const k of ['click', 'keydown']) document.addEventListener(k, e => { if (e.target !== button && navigator.userActivation?.hasBeenActive !== false) { ready = true; label(); } });
+  addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  button.hidden = !speech || !matchMedia('(any-hover: hover)').matches; label();
+}
 </script>
 </body>
 </html>
