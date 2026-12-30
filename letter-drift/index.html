@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Letter Drift</title>
-<meta name="claude:search" content="Letter Drift copies an alphabet by hand for a thousand years. Choose what each school of scribes writes on (stone, wood, palm leaf, wax, parchment or paper), how hurried and how careful they are, and see letters wear down, join up or become each other. Type your own words, found new schools, and compare how much they can still read of one another.">
+<meta name="claude:search" content="Letter Drift copies an alphabet by hand for a thousand years. Choose what each school of scribes writes on (stone, wood, palm leaf, wax, parchment or paper), how hurried and how careful they are, and see letters wear down, join up or become each other. Draw your own alphabet or start from Roman capitals, type your own words, found new schools, and download any year’s letters as a font.">
 <link rel="icon" href="icon.png" type="image/png" sizes="180x180">
 <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="icon.png">
@@ -50,7 +50,7 @@ canvas{display:block;width:100%}
 .eras .gap{pointer-events:none}
 .panel{background:var(--deep);border-radius:4px;padding:20px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px 36px}
 .panel button{background:var(--wall)}
-.panel button[aria-pressed=true]{background:var(--ink)}
+.panel button.main,.panel button[aria-pressed=true]{background:var(--ink)}
 .on{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .why{font-size:15px;margin-top:12px;color:var(--dim)}
 .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-top:-8px}
@@ -63,6 +63,16 @@ li time{color:var(--lit);font-variant-numeric:tabular-nums}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;margin-top:44px}
 .notes h2{margin-top:0}
 .notes div p+p{margin-top:9px}
+.own{margin:20px 0 4px;grid-template-columns:300px 1fr}
+#pad{border-radius:3px;cursor:crosshair;touch-action:none}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:10px 0 16px;max-height:330px;overflow:auto;padding:3px}
+#tiles button{padding:4px 0 5px;font-size:14px;color:var(--dim)}
+#tiles canvas{width:40px;margin:0 auto;pointer-events:none}
+#tiles button[aria-pressed=true]{background:var(--wall);color:var(--ink);border-color:var(--lit);box-shadow:inset 0 0 0 1px var(--lit)}
+#tiles .blank{border-style:dashed}
+#add{width:5.4em}
+#try{font-size:38px;line-height:1.3;height:auto;min-height:92px;padding:12px 16px;background:#fbfaf5;color:#1d2f66;width:100%;margin-top:12px}
+.keep{grid-template-columns:1fr;gap:0}
 @media(max-width:800px){.panel,.two,.notes{grid-template-columns:1fr}.notes{gap:26px}.time{flex-wrap:wrap}.time input{order:3;flex:1 0 100%}.time output{margin-left:auto}}
 @media(max-width:430px){.on{grid-template-columns:1fr 1fr}.panel{padding:16px}}
 </style>
@@ -74,9 +84,15 @@ li time{color:var(--lit);font-variant-numeric:tabular-nums}
 
 <div class="row">
   <div class="grow"><label for="text">Your words</label><input type="text" id="text" maxlength="48" autocomplete="off" spellcheck="false"></div>
-  <div><label for="kind">First alphabet</label><select id="kind"><option value="roman">Roman capitals</option><option value="invented">Invented signs</option></select></div>
+  <div><label for="kind">First alphabet</label><select id="kind"><option value="roman">Roman capitals</option><option value="invented">Invented signs</option><option value="own">Draw your own</option></select></div>
   <button id="again">Run history again</button>
 </div>
+<p class="dim" id="gone" role="status" style="margin-top:8px;font-size:15px"></p>
+<section class="panel own" id="own" aria-labelledby="padt" hidden>
+  <div><h3 id="padt" style="margin-bottom:10px"></h3><div><canvas id="pad" role="img"></canvas></div><div class="row" style="margin-top:10px"><button id="unstroke">Undo</button><button id="blank">Clear</button><button id="next">Next letter</button></div></div>
+  <div><h3>Your alphabet</h3><p class="why" style="margin-top:6px">Draw each letter the way you’d write it, stroke by stroke. The scribes copy your strokes in the order you made them. Letters left empty aren’t used.</p><div id="tiles" role="group" aria-label="Letters"></div>
+  <div class="row"><form class="row" id="adding"><div><label for="add">Another character</label><input type="text" id="add" maxlength="4" autocomplete="off"></div><button>Add</button></form><button id="wipe"></button><button id="open">Open a saved alphabet</button><input type="file" id="file" accept=".json,application/json" hidden></div><p class="why" id="ownsay" role="status"></p></div>
+</section>
 <div class="time"><button class="main" id="play">Play</button><input type="range" id="year" min="0" max="1000" step="10" value="1000" aria-label="Year"><output id="yr" for="year"></output></div>
 
 <div id="schools"></div>
@@ -98,12 +114,21 @@ li time{color:var(--lit);font-variant-numeric:tabular-nums}
   <div><h3 id="sh"></h3><ol id="story" tabindex="0" aria-labelledby="sh"></ol></div>
 </div>
 
+<h2 id="xh">Keep these letters</h2>
+<p class="dim">Any year can become a real font for your computer. Slide to the year you like first.</p>
+<section class="panel keep" style="margin-top:12px" aria-labelledby="xh">
+  <h3 id="kh"></h3><label for="try" style="margin-top:12px">Type with the font</label><input type="text" id="try" value="The quick hand" autocomplete="off" spellcheck="false" style="margin-top:0">
+  <div class="row" style="margin-top:16px"><div><label for="fname">Font name</label><input type="text" id="fname" value="Letter Drift" maxlength="40" autocomplete="off"></div><div class="row" id="saves"><button class="main" id="ttf">Download the font</button><button id="svg">Your words as SVG</button><button id="json">Letters as JSON</button></div></div><p class="why" id="kept" role="status"></p>
+  <p class="why">The JSON file can be opened again as a first alphabet. AI agents and scripts can do all of this without a browser: <a href="https://github.com/yutayLemon/small-weather/blob/main/letter-drift/AGENTS.md" style="color:var(--lit)">read the guide</a>.</p>
+</section>
+
 <div class="notes">
   <div><h2>How the copying works</h2><p>Every ten years a scribe copies the alphabet from the last one, with an eye on books 150 years older. Small slips creep in. A slip stays if it saves effort on that surface, and goes if it makes the letter too hard to recognise or too much like another.</p><p>No finished shape is stored for any surface. Common letters are written more, so they wear down first.</p></div>
   <div><h2>What really happened</h2><p>Runes, first cut in wood, have almost no level strokes, which would run along the grain and be hard to see. Burmese and Odia letters are round, and the usual explanation is that straight cuts can split a palm leaf.</p><p>Romans made G by adding a stroke to C. J, U and W came later, so here they’re written with I, V and VV.</p></div>
 </div>
 </main>
 <script src="script.js"></script>
+<script src="font.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

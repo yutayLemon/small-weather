@@ -110,7 +110,36 @@ function invented(seed) {
   }
   return out;
 }
-const first = (kind, seed) => ({ letters: kind === 'invented' ? invented(seed) : KEYS.map(k => copy(ROMAN[k])), same: KEYS.map((_, i) => i) });
+const first = (kind, seed) => ({ keys: KEYS, letters: kind === 'invented' ? invented(seed) : KEYS.map(k => copy(ROMAN[k])), same: KEYS.map((_, i) => i) });
+
+/* an alphabet of your own: { letters: { A: [stroke, ...], ... } }. A stroke is an SVG path ("M0 1 L.4 0") or a list of points.
+   y runs down from 0, the top line, to 1, the foot line. Tails may hang to about 1.3 and tall letters may reach about -.3 */
+function path(d) {
+  const T = d.match(/[a-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [], out = []; let i = 0, c = '', x = 0, y = 0, sx = 0, sy = 0, cur = null; const n = () => { const v = +T[i++]; if (!isFinite(v)) throw Error(`This path breaks off or has a stray character: "${d}"`); return v; };
+  if (/[^\s,\d.eE+\-MLHVQCZmlhvqcz]/.test(d)) throw Error(`Paths may only use M L H V Q C Z: "${d}"`);
+  while (i < T.length) { if (/[a-z]/i.test(T[i])) c = T[i++]; else if (!c) throw Error(`A path starts with M: "${d}"`); const rel = c === c.toLowerCase(), u = c.toUpperCase(), X = v => rel ? x + v : v, Y = v => rel ? y + v : v;
+    if (u === 'M') { x = X(n()); y = Y(n()); sx = x; sy = y; out.push(cur = [[x, y]]); c = rel ? 'l' : 'L'; continue; } if (!cur) throw Error(`A path starts with M: "${d}"`);
+    if (u === 'L') { const a = X(n()), b = Y(n()); x = a; y = b; cur.push([x, y]); } else if (u === 'H') { x = X(n()); cur.push([x, y]); } else if (u === 'V') { y = Y(n()); cur.push([x, y]); } else if (u === 'Z') { x = sx; y = sy; cur.push([x, y]); c = ''; }
+    else { const p = [[x, y]]; for (let k = 0; k < (u === 'Q' ? 2 : 3); k++) { const a = X(n()), b = Y(n()); p.push([a, b]); } for (let k = 1; k <= 14; k++) { let q = p; const t = k / 14; while (q.length > 1) q = q.slice(1).map((v, j) => [q[j][0] + (v[0] - q[j][0]) * t, q[j][1] + (v[1] - q[j][1]) * t]); cur.push(q[0]); } [x, y] = p[p.length - 1]; } }
+  return out;
+}
+function tidy(strokes) { /* any strokes into the engine's kind: evenly spaced points, starting at the left edge, corners kept */
+  const l = []; for (const q of strokes) { const s = q.filter((p, i) => !i || hyp(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) > 1e-4).map(p => [p[0], p[1]]); if (!s.length) continue; if (lenOf(s) < .07) { l.push(fit([[s[0][0] - .04, s[0][1] - .02], [s[0][0] + .04, s[0][1] + .02]])); continue; }
+    if (s.length > 2 && s.length < 9) { const out = [s[0]]; for (let i = 1; i < s.length; i++) { const m = Math.max(1, Math.round(hyp(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]) * 8)); for (let k = 1; k <= m; k++) out.push([s[i - 1][0] + (s[i][0] - s[i - 1][0]) * k / m, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * k / m]); } l.push(out.length < 5 ? fit(out) : out); } else l.push(fit(s)); }
+  if (l.length) { const b = box(l); for (const s of l) for (const p of s) p[0] -= b.x0; } return l;
+}
+function custom(spec) {
+  const from = spec?.letters || spec, keys = [], letters = []; if (!from || typeof from !== 'object' || Array.isArray(from)) throw Error('An alphabet needs a "letters" object, such as { "letters": { "A": ["M0 1 L.4 0 L.8 1"] } }');
+  for (const [name, v] of Object.entries(from)) { const key = name.toUpperCase(); if ([...key].length !== 1 || !key.trim()) throw Error(`"${name}" should be a single character`); if (keys.includes(key)) throw Error(`"${key}" appears twice`);
+    const strokes = (Array.isArray(v) ? v : [v]).flatMap(q => { if (typeof q === 'string') return path(q); if (Array.isArray(q) && q.length && q.every(p => Array.isArray(p) && p.length > 1 && isFinite(p[0]) && isFinite(p[1]))) return [q.map(p => [+p[0], +p[1]])]; throw Error(`"${name}" has a stroke that is neither a path nor a list of [x, y] points`); });
+    if (strokes.some(q => q.some(p => Math.abs(p[0]) > 4 || Math.abs(p[1]) > 4))) throw Error(`"${name}" is far too big. Letters are about 1 unit tall, from y = 0 (top) to y = 1 (foot)`);
+    if (strokes.length > 12) throw Error(`"${name}" has more than 12 strokes`); const l = tidy(strokes); if (!l.length) throw Error(`"${name}" has no strokes`); keys.push(key); letters.push(l); }
+  if (keys.length < 2 || keys.length > 80) throw Error(`An alphabet needs 2 to 80 letters; this has ${keys.length}`); return { keys, letters, same: keys.map((_, i) => i) };
+}
+const round = v => Math.round(v * 1000) / 1000;
+const save = (f, keys) => ({ letters: Object.fromEntries(keys.map((k, i) => [k, f.letters[i].map(s => s.map(p => [round(p[0]), round(p[1])]))])) });
+/* words as letter numbers. J, U and W fall back to I, V and VV, as Romans would have it; null is a letter this alphabet lacks */
+function spell(text, keys) { const at = c => keys.indexOf(c), one = c => { if (at(c) >= 0) return [at(c)]; const bare = c.normalize('NFD')[0]; if (at(bare) >= 0) return [at(bare)]; const alt = { J: 'I', U: 'V', W: 'VV', V: 'U', I: 'J' }[bare]; return alt && at(alt[0]) >= 0 ? [...alt].map(at) : [null]; }; return text.normalize('NFC').toUpperCase().trim().split(/\s+/).filter(Boolean).map(w => [...w].flatMap(one)); }
 
 /* ---- one scribe copies the whole alphabet ---- */
 const SAME = care => .034 + .034 * (1 - care) ** 2;
@@ -119,9 +148,9 @@ const USE = [.8, .35, .5, .5, 1, .35, .3, .3, 1, .12, .5, .6, .7, .7, .45, .25, 
 const inkOf = l => l.reduce((a, s) => a + lenOf(s), 0);
 function scribe(prev, set, R, note, old = prev) {
   const S = SURFACES[set.on], { hurry, care } = set, letters = prev.letters.map(copy), same = [...prev.same], clouds = letters.map(l => cloud(l));
-  const order = KEYS.map((_, i) => i).sort(() => R() - .5), hot = .004 + .012 * (1 - care), dull = .115 + .06 * care;
+  const use = i => prev.keys && prev.keys !== KEYS ? USE[KEYS.indexOf(prev.keys[i])] ?? .4 : USE[i], order = letters.map((_, i) => i).sort(() => R() - .5), hot = .004 + .012 * (1 - care), dull = .115 + .06 * care;
   for (const i of order) {
-    if (same[i] !== i || R() > .07 + USE[i] * (.08 + .2 * hurry + .16 * (1 - care))) continue;
+    if (same[i] !== i || R() > .07 + use(i) * (.08 + .2 * hurry + .16 * (1 - care))) continue;
     const full = Math.max(.9, Math.min(2.1, inkOf(old.letters[i]) * (.985 - .03 * hurry)));
     const near = []; for (let j = 0; j < letters.length; j++) if (j !== i && same[j] === j) { const d = apart(clouds[i], clouds[j]); if (d < .27) near.push([d, j]); } near.sort((a, b) => a[0] - b[0]); near.length = Math.min(5, near.length);
     const leap = .028 + .03 * (1 - care), model = clouds[i], shelf = cloud(old.letters[i]), cost = (l, c) => { let v = effort(l, S, hurry, full) + shape(l) + (.15 + care) * (110 * apart(model, c) ** 2 + 95 * apart(shelf, c) ** 2); for (const [, j] of near) v += (.04 + 2.2 * care) * Math.exp(-((apart(c, clouds[j]) / dull) ** 2)); return v; };
@@ -138,7 +167,7 @@ function scribe(prev, set, R, note, old = prev) {
     else { same[j] = i; for (let k = 0; k < same.length; k++) if (same[k] === j) same[k] = i; note?.({ type: 'lose', i, j }); }
   }
   for (let j = 0; j < same.length; j++) if (same[j] !== j) letters[j] = copy(letters[same[j]]);
-  return { letters, same };
+  return { keys: prev.keys, letters, same };
 }
 
 /* ---- a school: a line of scribes, with the conditions it worked under and when they changed ---- */
@@ -146,7 +175,7 @@ const setAt = (sc, year) => { let s = sc.sets[0]; for (const q of sc.sets) if (q
 /* begin (or begin again from a given year); then grow() writes one scribe's lifetime at a time, so a page can stay awake */
 function begin(school, start, from = 0) {
   const f0 = Math.round(school.from / STEP), F = school.frames ||= []; school.log ||= [];
-  if (!F[f0]) F[f0] = { letters: start.letters.map(copy), same: [...start.same] };
+  if (!F[f0]) F[f0] = { keys: start.keys, letters: start.letters.map(copy), same: [...start.same] };
   const k = Math.max(f0, Math.min(F.length - 1, Math.round(from / STEP))); F.length = k + 1; school.log = school.log.filter(e => e.year <= k * STEP); return school;
 }
 function grow(school, seed) {
@@ -156,10 +185,10 @@ function grow(school, seed) {
 function run(school, start, seed, from = 0) { begin(school, start, from); while (grow(school, seed)); return school; }
 
 /* ---- reading: how many of these letters would a reader of that other alphabet take for the right one? ---- */
-function reads(theirs, mine) { const a = theirs.letters.map(l => cloud(l, 1)), b = mine.letters.map(l => cloud(l, 1)); return KEYS.map((_, i) => { let best = 9, at = -1; for (let j = 0; j < a.length; j++) { const d = apart(b[i], a[j]); if (d < best) { best = d; at = j; } } return best < .13 && theirs.same[at] === theirs.same[i]; }); }
+function reads(theirs, mine) { const a = theirs.letters.map(l => cloud(l, 1)), b = mine.letters.map(l => cloud(l, 1)); return b.map((_, i) => { let best = 9, at = -1; for (let j = 0; j < a.length; j++) { const d = apart(b[i], a[j]); if (d < best) { best = d; at = j; } } return best < .13 && theirs.same[at] === theirs.same[i]; }); }
 const alive = f => f.same.filter((s, i) => s === i).length;
 const lifts = f => f.letters.reduce((a, l) => a + l.length, 0) / f.letters.length;
 
-const api = { KEYS, YEARS, STEP, FRAMES, SURFACES, SAME, first, begin, grow, run, scribe, setAt, reads, alive, lifts, box, cloud, apart, effort, lenOf, rng, mix };
+const api = { path, custom, tidy, save, spell, KEYS, YEARS, STEP, FRAMES, SURFACES, SAME, first, begin, grow, run, scribe, setAt, reads, alive, lifts, box, cloud, apart, effort, lenOf, rng, mix };
 if (typeof module !== 'undefined') module.exports = api; else root.Script = api;
 })(globalThis);
