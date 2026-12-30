@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starling Hour</title>
+<meta name="claude:search" content="Starling Hour is a flock of starlings turning over a reed bed at dusk. Each bird only watches its nearest few neighbours, and the flock's shapes come from that. Send in a hawk, change the wind, choose how many neighbours each bird watches, follow a single bird, and call them all down to roost.">
+<link rel="icon" href="icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA the last light of one evening. PICTURE a whole sky with a flock in it; the page below is the dark of the reeds */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--reed:#15131b;--up:#24212d;--line:#58525f;--ink:#f6efe9;--dim:#bdb4bd;--lit:#ffb26b;--head:"Gilda Display",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--reed);color:var(--ink);font:400 17px/1.5 Hind,system-ui,sans-serif}
+.sky{position:relative;height:min(74vh,760px);min-height:400px;overflow:hidden}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.sky header{position:absolute;left:0;top:0;padding:22px max(3vw,16px);pointer-events:none;text-shadow:0 1px 10px #1b1b3a99}
+h1{font:400 clamp(36px,5vw,54px)/1.05 var(--head);margin:0}
+header p{margin:4px 0 0;font-size:18px}
+main{max-width:1160px;margin:0 auto;padding:16px max(3vw,16px) 60px}
+.say{min-height:1.6em;margin:0 0 16px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,select{font:600 16px/1.2 Hind,system-ui,sans-serif;min-height:46px;padding:3px 18px 0;border-radius:23px;border:1px solid var(--line);background:var(--up);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--lit);border-color:var(--lit);color:#2b1507}
+:focus-visible{outline:3px solid var(--lit);outline-offset:3px}
+.set{display:grid;grid-template-columns:1.3fr 1fr auto;gap:18px 40px;margin:26px 0 8px;align-items:start}
+label{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:16px}
+label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--lit);display:block;cursor:pointer}
+.tick{display:inline-flex;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;color:var(--ink);cursor:pointer}
+.tick input{width:22px;height:22px;margin:0;accent-color:var(--lit)}
+.hint{margin:0;color:var(--dim);font-size:15px;min-height:3em}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin-top:36px}
+h2{font:400 27px/1.15 var(--head);margin:0 0 8px}
+.notes p{margin:0;color:#ddd5da}
+@media(max-width:760px){.set,.notes{grid-template-columns:1fr}.sky{height:62vh}.hint{min-height:0}}
+</style>
+</head>
+<body>
+<div class="sky"><canvas id="sky" role="img" aria-label="A flock of starlings turning in the evening sky above a reed bed"></canvas><header><h1>Starling Hour</h1><p>Each bird watches only its nearest neighbours.</p></header></div>
+<main>
+<p class="say" id="say" aria-live="off"></p>
+<div class="row"><button class="main" id="hawk">Send in a hawk</button><button id="roost">Call them to roost</button><button id="pause">Pause</button><button id="again">Another evening</button></div>
+<div class="set">
+  <div><label for="k"><span>Neighbours each bird watches</span><b id="kn"></b></label><input type="range" id="k" min="1" max="14" value="7"><p class="hint" id="kh"></p></div>
+  <div><label for="wind"><span>Wind</span><b id="wn"></b></label><input type="range" id="wind" min="0" max="6" step=".5" value="3"></div>
+  <div><label for="n">Birds</label><select id="n"><option>400</option><option>1000</option><option selected>1500</option><option>3000</option></select></div>
+</div>
+<label class="tick"><input type="checkbox" id="one"> Follow one bird and the neighbours it’s watching</label>
+<div class="notes">
+  <div><h2>Nobody leads</h2><p>A bird here does three things: it turns the way its neighbours turn, closes up if they drift off, and keeps from bumping into them. It has no idea what shape the flock is making. The dark bands after a hawk strikes are fear, caught from bird to bird. Frightened birds bank, and a banking bird shows more wing.</p></div>
+  <div><h2>Why seven?</h2><p>In the 2000s, researchers filmed starlings over Rome from several angles and worked out where each bird was. Each one seemed to keep track of six or seven neighbours, however far away they were. Counting birds instead of metres means a stretched flock can still pull itself together. Try two or three here in a strong wind, then count the strays.</p></div>
+</div>
+</main>
+<script src="flock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

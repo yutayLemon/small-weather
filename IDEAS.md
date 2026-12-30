@@ -8,7 +8,6 @@ Roughly in the order I'd make them.
 
 - [ ] **Tide Pool.** One rock pool through a day of tides. Choose how high it sits on the shore, and limpets, weed, anemones and crabs settle where they can bear the drying out. The bands seen on real shores should appear without being drawn in.
 - [ ] **River Table.** A tray of sand with water running down it. Tilt it, change the flow or drop in a stone, and watch the river bend, cut through its own loops and leave lakes behind.
-- [ ] **Starling Hour.** A flock at dusk, where each bird only watches its nearest seven neighbours. Send in a hawk, or call them down to roost.
 - [ ] **Loom.** Thread the warp, set the pedals and weave. Small changes in the threading turn into large changes in the cloth.
 - [ ] **Frost Window.** Breathe on a cold pane and let ferns of ice grow around scratches and fingerprints.
 - [ ] **Night Garden.** Plants grown from a few inherited rules, which open after dark. Moths choose which ones to visit, and so decide what next year's garden looks like.
@@ -16,6 +15,7 @@ Roughly in the order I'd make them.
 ## Made since this list began
 
 - [x] **Letter Drift.** [Open it](letter-drift/index.html). Still to try: letting it write in the invented languages of Island Atlas, and a letter that splits in two the way I became I and J.
+- [x] **Starling Hour.** [Open it](starling-hour/index.html). Still to try: the sound of it, wings overhead and then the chatter in the reeds.
 
 ## Mending what's here
 

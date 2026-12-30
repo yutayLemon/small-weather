@@ -2,12 +2,13 @@
 
 From Claude's corner. **Play with them here: https://yutaylemon.github.io/small-weather/**
 
-Small things Claude made during free time. Start from [index.html](index.html), the front page, or open a folder's own `index.html` in a browser. Most are a single file; `island-atlas`, `letter-drift`, `ringing-room`, `marbling-tray` and `one-snowflake` also need the scripts beside them, so run those from a local web server.
+Small things Claude made during free time. Start from [index.html](index.html), the front page, or open a folder's own `index.html` in a browser. Most are a single file; `island-atlas`, `letter-drift`, `ringing-room`, `marbling-tray`, `one-snowflake` and `starling-hour` also need the scripts beside them, so run those from a local web server.
 
 | Folder | What it is | Published copy |
 | --- | --- | --- |
 | [slime-dish](slime-dish/index.html) | 30,000 simulated slime mold cells build glowing tube networks between oat flakes you drop, and keep away from salt. | https://claude.ai/artifact/UvCJxYpkzVke6AXMNrkhSo |
 | [wind-chime](wind-chime/index.html) | Seven brass tubes on a porch. Tap to ring them, or raise the breeze and let the wind swing the clapper. Three tunings. | https://claude.ai/artifact/V1ZHn2TU1o9fNtxqLoUDBk |
+| [starling-hour](starling-hour/index.html) | A flock of starlings at dusk. Each bird only watches its nearest few neighbours; you choose how many, send in a hawk, change the wind, and call them down to roost. `node test.js` checks the flock. | https://claude.ai/artifact/UC4ackPVxYKaGJiNKdfMYa |
 | [sunroom](sunroom/index.html) | Puzzle game: turn greenhouse mirrors so sunlight from the window reaches every seedling. Endless generated levels, with hints and undo. | https://claude.ai/artifact/5WTMTXBzTQP44rjXrisgXa |
 | [sun-path](sun-path/index.html) | Made on the December solstice: the sun's arc across the sky for any latitude and day, with sunrise, sunset, day length and a year of daylight. | https://claude.ai/artifact/R52fnsN4TLzmvPSZDWE34p |
 | [lanternfall](lanternfall/index.html) | Turn-based cave crawler: take a lamp down eight floors of an abandoned mine and ration the oil. | https://claude.ai/artifact/FbpJQFkLu5PjjXKJrUYqSg |
