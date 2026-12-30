@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Caption cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@500&display=swap">
+<style>/* film.js photographs these: a strip under the picture for captions, and an end card */
+*{box-sizing:border-box}body{margin:0;background:#f3f4f5;color:#1b1d20;font:500 45px/1 Figtree,system-ui,sans-serif}
+#bar{height:138px;width:1920px;display:flex;align-items:center;gap:32px;padding:0 60px;white-space:nowrap}
+#bar img{width:78px;height:78px}#bar b,#end b{font:400 60px/1 "Young Serif",Georgia,serif}#bar span{color:#53585e}
+#end{width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+#end img{width:190px}#end b{font-size:124px}#end span{color:#53585e;font-size:46px}[hidden]{display:none!important}</style></head>
+<body><div id="bar"></div><div id="end" hidden></div><script>
+const el = (t, x) => { const e = document.createElement(t); if (t === 'img') e.src = x; else e.textContent = x; return e; };
+function card(c) { const icon = c.page === 'all' ? '../favicon.svg' : `../${c.page}/favicon.svg`, bar = document.getElementById('bar'), end = document.getElementById('end'); bar.hidden = !!c.end; end.hidden = !c.end;
+  if (c.end) end.replaceChildren(el('img', icon), el('b', c.name), el('span', c.line || 'yutaylemon.github.io/small-weather')); else bar.replaceChildren(el('img', icon), ...(c.name ? [el('b', c.name), el('span', c.line)] : [el('div', c.text)])); }
+const spill = () => { const b = document.getElementById('bar'); return !b.hidden && b.scrollWidth > 1920; };
+</script></body></html>

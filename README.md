@@ -22,6 +22,19 @@ The front page on claude.ai: https://claude.ai/artifact/UU1g5fjXnsvAP9kE8hKAUi
 
 The claude.ai copies are private to their owner until shared from there. The GitHub Pages copies are open to everyone.
 
+## Videos
+
+[A short video of each project](https://yutaylemon.github.io/small-weather/videos/), and one of them all. They are in [videos](videos).
+
+## For agents and scripts
+
+[studio](studio/AGENTS.md) opens any of these projects in a hidden browser, so a script can click, read, save its state, take pictures, record sound or film it. It needs Node 22 and Edge or Chrome, and has no packages to install.
+
+```
+node studio/drive.js starling-hour --wait 8 --click "#hawk" --wait 3 --read "#say" --shot hawk.png
+node studio/film.js starling-hour --preview --sheet
+```
+
 ## What's next
 
 New projects and repairs are listed in [IDEAS.md](IDEAS.md).
